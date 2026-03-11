@@ -1,0 +1,53 @@
+import { NextResponse } from "next/server";
+import { ObjectId } from "mongodb";
+import { ensureIndexes, withTransaction } from "@/lib/db";
+import { hashPassword } from "@/lib/passwords";
+
+export async function POST(request) {
+  try {
+    const body = await request.json();
+    const name = body?.name?.trim();
+    const email = body?.email?.toLowerCase().trim();
+    const password = body?.password;
+
+    if (!email || !password) {
+      return NextResponse.json({ error: "Email and password are required." }, { status: 400 });
+    }
+
+    if (password.length < 8) {
+      return NextResponse.json({ error: "Password must be at least 8 characters." }, { status: 400 });
+    }
+
+    await ensureIndexes();
+
+    const now = new Date();
+    const user = {
+      _id: new ObjectId(),
+      name: name || null,
+      email,
+      emailVerified: null,
+      image: null,
+      hashedPassword: await hashPassword(password),
+      createdAt: now,
+      updatedAt: now,
+    };
+
+    const result = await withTransaction(async ({ session, db }) => {
+      const existing = await db.collection("users").findOne({ email }, { session });
+      if (existing) {
+        return { conflict: true };
+      }
+
+      await db.collection("users").insertOne(user, { session });
+      return { userId: user._id.toString() };
+    });
+
+    if (result?.conflict) {
+      return NextResponse.json({ error: "Email already in use." }, { status: 409 });
+    }
+
+    return NextResponse.json({ ok: true, userId: result.userId });
+  } catch (error) {
+    return NextResponse.json({ error: "Unable to register." }, { status: 500 });
+  }
+}

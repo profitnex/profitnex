@@ -12,10 +12,50 @@ import {
   ShieldCheck 
 } from "lucide-react";
 import Link from "next/link";
+import { signIn } from "next-auth/react";
+import { useRouter } from "next/navigation";
+import Swal from "sweetalert2";
 
 const RegisterForm = () => {
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const router = useRouter();
+
+  const handleSubmit = async (event) => {
+    event.preventDefault();
+    const formData = new FormData(event.currentTarget);
+    const name = formData.get("name");
+    const email = formData.get("email");
+    const password = formData.get("password");
+    const confirm = formData.get("confirm");
+
+    if (!email || !password || password !== confirm) {
+      return;
+    }
+
+    setIsSubmitting(true);
+    const response = await fetch("/api/auth/register", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ name, email, password }),
+    });
+
+    if (response.ok) {
+      const result = await signIn("credentials", { email, password, redirect: false });
+      if (result?.ok) {
+        await Swal.fire({
+          title: "Welcome!",
+          text: "Account created successfully. Redirecting to your dashboard.",
+          icon: "success",
+          confirmButtonText: "Continue",
+        });
+        router.push("/dashboard");
+      }
+    }
+
+    setIsSubmitting(false);
+  };
 
   return (
     <div className="w-full max-w-md mx-auto lg:mx-0">
@@ -33,14 +73,16 @@ const RegisterForm = () => {
         </div>
 
         {/* Form */}
-        <form className="space-y-5">
+        <form className="space-y-5" onSubmit={handleSubmit}>
           {/* Full Name Field */}
           <div className="space-y-2">
             <label className="text-xs font-bold text-gray-400 uppercase tracking-widest ml-1">{"Full Name"}</label>
             <div className="relative">
               <User className="absolute left-5 top-1/2 -translate-y-1/2 text-gray-400" size={20} />
               <input 
+                name="name"
                 type="text" 
+                autoComplete="name"
                 placeholder="e.g. Ariful Islam"
                 className="w-full bg-gray-50 border border-gray-100 focus:border-blue-300 focus:bg-white rounded-2xl py-4 pl-14 pr-4 outline-none transition-all font-medium text-gray-700"
               />
@@ -53,7 +95,9 @@ const RegisterForm = () => {
             <div className="relative">
               <Mail className="absolute left-5 top-1/2 -translate-y-1/2 text-gray-400" size={20} />
               <input 
+                name="email"
                 type="email" 
+                autoComplete="email"
                 placeholder="name@example.com"
                 className="w-full bg-gray-50 border border-gray-100 focus:border-blue-300 focus:bg-white rounded-2xl py-4 pl-14 pr-4 outline-none transition-all font-medium text-gray-700"
               />
@@ -67,7 +111,9 @@ const RegisterForm = () => {
               <div className="relative">
                 <Lock className="absolute left-5 top-1/2 -translate-y-1/2 text-gray-400" size={18} />
                 <input 
+                  name="password"
                   type={showPassword ? "text" : "password"} 
+                  autoComplete="new-password"
                   placeholder="••••••••"
                   className="w-full bg-gray-50 border border-gray-100 focus:border-blue-300 focus:bg-white rounded-2xl py-4 pl-12 pr-10 outline-none transition-all font-medium text-gray-700 text-sm"
                 />
@@ -86,7 +132,9 @@ const RegisterForm = () => {
               <div className="relative">
                 <Lock className="absolute left-5 top-1/2 -translate-y-1/2 text-gray-400" size={18} />
                 <input 
+                  name="confirm"
                   type={showConfirmPassword ? "text" : "password"} 
+                  autoComplete="new-password"
                   placeholder="••••••••"
                   className="w-full bg-gray-50 border border-gray-100 focus:border-blue-300 focus:bg-white rounded-2xl py-4 pl-12 pr-10 outline-none transition-all font-medium text-gray-700 text-sm"
                 />
@@ -113,7 +161,11 @@ const RegisterForm = () => {
           </div>
 
           {/* Register Button */}
-          <button className="w-full bg-blue-600 hover:bg-blue-700 text-white py-4 rounded-2xl font-black text-lg transition-all shadow-xl shadow-blue-100 flex items-center justify-center gap-3 group">
+          <button
+            type="submit"
+            disabled={isSubmitting}
+            className="w-full bg-blue-600 hover:bg-blue-700 text-white py-4 rounded-2xl font-black text-lg transition-all shadow-xl shadow-blue-100 flex items-center justify-center gap-3 group disabled:opacity-70 disabled:cursor-not-allowed"
+          >
             <span>{"Create My Account"}</span>
             <ArrowRight size={20} className="group-hover:translate-x-1 transition-transform" />
           </button>
@@ -128,13 +180,24 @@ const RegisterForm = () => {
 
         {/* Social Buttons */}
         <div className="grid grid-cols-2 gap-4">
-          <button className="flex items-center justify-center gap-2 border border-gray-100 rounded-2xl py-3 px-4 hover:bg-gray-50 transition-all font-bold text-sm text-gray-700">
+          <button
+            type="button"
+            onClick={async () => {
+              const result = await signIn("google", { redirect: false });
+              if (result?.ok) {
+                await Swal.fire({
+                  title: "Welcome!",
+                  text: "Account created successfully. Redirecting to your dashboard.",
+                  icon: "success",
+                  confirmButtonText: "Continue",
+                });
+                router.push("/dashboard");
+              }
+            }}
+            className="flex items-center justify-center gap-2 border border-gray-100 rounded-2xl py-3 px-4 hover:bg-gray-50 transition-all font-bold text-sm text-gray-700"
+          >
             <Chrome size={18} className="text-red-500" />
             <span>{"Google"}</span>
-          </button>
-          <button className="flex items-center justify-center gap-2 border border-gray-100 rounded-2xl py-3 px-4 hover:bg-gray-50 transition-all font-bold text-sm text-gray-700">
-             <div className="w-5 h-5 bg-blue-600 rounded flex items-center justify-center text-white font-black text-[10px]">f</div>
-             <span>{"Facebook"}</span>
           </button>
         </div>
 

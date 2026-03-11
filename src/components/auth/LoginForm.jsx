@@ -3,9 +3,42 @@ import { useState } from "react";
 import { motion } from "framer-motion";
 import { Mail, Lock, Eye, EyeOff, ArrowRight, ShieldCheck, Chrome } from "lucide-react";
 import Link from "next/link";
+import { signIn } from "next-auth/react";
+import { useRouter } from "next/navigation";
+import Swal from "sweetalert2";
 
 const LoginForm = () => {
   const [showPassword, setShowPassword] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const router = useRouter();
+
+  const handleSubmit = async (event) => {
+    event.preventDefault();
+    const formData = new FormData(event.currentTarget);
+    const email = formData.get("email");
+    const password = formData.get("password");
+
+    if (!email || !password) {
+      return;
+    }
+
+    setIsSubmitting(true);
+    const result = await signIn("credentials", {
+      email,
+      password,
+      redirect: false,
+    });
+    if (result?.ok) {
+      await Swal.fire({
+        title: "Welcome back!",
+        text: "Login successful. Redirecting to your dashboard.",
+        icon: "success",
+        confirmButtonText: "Continue",
+      });
+      router.push("/dashboard");
+    }
+    setIsSubmitting(false);
+  };
 
   return (
     <div className="w-full max-w-md mx-auto lg:mx-0">
@@ -23,14 +56,16 @@ const LoginForm = () => {
         </div>
 
         {/* Form */}
-        <form className="space-y-6">
+        <form className="space-y-6" onSubmit={handleSubmit}>
           {/* Email Field */}
           <div className="space-y-2">
             <label className="text-xs font-bold text-gray-400 uppercase tracking-widest ml-1">{"Email Address"}</label>
             <div className="relative">
               <Mail className="absolute left-5 top-1/2 -translate-y-1/2 text-gray-400" size={20} />
               <input 
+                name="email"
                 type="email" 
+                autoComplete="email"
                 placeholder="name@example.com"
                 className="w-full bg-gray-50 border border-gray-100 focus:border-blue-300 focus:bg-white rounded-2xl py-4 pl-14 pr-4 outline-none transition-all font-medium text-gray-700"
               />
@@ -41,14 +76,16 @@ const LoginForm = () => {
           <div className="space-y-2">
             <div className="flex justify-between items-center px-1">
               <label className="text-xs font-bold text-gray-400 uppercase tracking-widest">{"Password"}</label>
-              <Link href="/forgot-password" size={12} className="text-xs font-bold text-blue-600 hover:underline">
-                {"Forgot Password?"}
+              <Link href="/forgot-password" className="text-xs font-bold text-blue-600 hover:underline">
+                {"Forgot password?"}
               </Link>
             </div>
             <div className="relative">
               <Lock className="absolute left-5 top-1/2 -translate-y-1/2 text-gray-400" size={20} />
               <input 
+                name="password"
                 type={showPassword ? "text" : "password"} 
+                autoComplete="current-password"
                 placeholder="••••••••"
                 className="w-full bg-gray-50 border border-gray-100 focus:border-blue-300 focus:bg-white rounded-2xl py-4 pl-14 pr-12 outline-none transition-all font-medium text-gray-700"
               />
@@ -71,7 +108,11 @@ const LoginForm = () => {
           </div>
 
           {/* Login Button */}
-          <button className="w-full bg-blue-600 hover:bg-blue-700 text-white py-4 rounded-2xl font-black text-lg transition-all shadow-xl shadow-blue-100 flex items-center justify-center gap-3 group">
+          <button
+            type="submit"
+            disabled={isSubmitting}
+            className="w-full bg-blue-600 hover:bg-blue-700 text-white py-4 rounded-2xl font-black text-lg transition-all shadow-xl shadow-blue-100 flex items-center justify-center gap-3 group disabled:opacity-70 disabled:cursor-not-allowed"
+          >
             <span>{"Login to Account"}</span>
             <ArrowRight size={20} className="group-hover:translate-x-1 transition-transform" />
           </button>
@@ -86,13 +127,24 @@ const LoginForm = () => {
 
         {/* Social Buttons */}
         <div className="grid grid-cols-2 gap-4">
-          <button className="flex items-center justify-center gap-2 border border-gray-100 rounded-2xl py-3 px-4 hover:bg-gray-50 transition-all font-bold text-sm text-gray-700">
+          <button
+            type="button"
+            onClick={async () => {
+              const result = await signIn("google", { redirect: false });
+              if (result?.ok) {
+                await Swal.fire({
+                  title: "Welcome!",
+                  text: "Login successful. Redirecting to your dashboard.",
+                  icon: "success",
+                  confirmButtonText: "Continue",
+                });
+                router.push("/dashboard");
+              }
+            }}
+            className="flex items-center justify-center gap-2 border border-gray-100 rounded-2xl py-3 px-4 hover:bg-gray-50 transition-all font-bold text-sm text-gray-700"
+          >
             <Chrome size={18} className="text-red-500" />
             <span>{"Google"}</span>
-          </button>
-          <button className="flex items-center justify-center gap-2 border border-gray-100 rounded-2xl py-3 px-4 hover:bg-gray-50 transition-all font-bold text-sm text-gray-700">
-             <div className="w-5 h-5 bg-blue-600 rounded flex items-center justify-center text-white font-black text-[10px]">f</div>
-             <span>{"Facebook"}</span>
           </button>
         </div>
 
