@@ -29,13 +29,14 @@ const LoginForm = () => {
       redirect: false,
     });
     if (result?.ok) {
+      router.push("/dashboard?welcome=1");
+    } else if (result?.error) {
       await Swal.fire({
-        title: "Welcome back!",
-        text: "Login successful. Redirecting to your dashboard.",
-        icon: "success",
-        confirmButtonText: "Continue",
+        title: "Login failed",
+        text: "Invalid email or password.",
+        icon: "error",
+        confirmButtonText: "Try again",
       });
-      router.push("/dashboard");
     }
     setIsSubmitting(false);
   };
@@ -129,18 +130,7 @@ const LoginForm = () => {
         <div className="grid grid-cols-2 gap-4">
           <button
             type="button"
-            onClick={async () => {
-              const result = await signIn("google", { redirect: false });
-              if (result?.ok) {
-                await Swal.fire({
-                  title: "Welcome!",
-                  text: "Login successful. Redirecting to your dashboard.",
-                  icon: "success",
-                  confirmButtonText: "Continue",
-                });
-                router.push("/dashboard");
-              }
-            }}
+            onClick={() => signIn("google", { callbackUrl: "/dashboard?welcome=1" })}
             className="flex items-center justify-center gap-2 border border-gray-100 rounded-2xl py-3 px-4 hover:bg-gray-50 transition-all font-bold text-sm text-gray-700"
           >
             <Chrome size={18} className="text-red-500" />

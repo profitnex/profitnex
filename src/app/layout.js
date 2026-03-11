@@ -1,8 +1,6 @@
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
-import Navbar from "@/components/Navbar";
-import Footer from "@/components/Footer";
-import ScrollToTop from "@/components/ScrollToTop";
+import LayoutShell from "@/components/LayoutShell";
 import AuthSessionProvider from "@/components/auth/SessionProvider";
 import QueryProvider from "@/components/QueryProvider";
 
@@ -29,10 +27,7 @@ export default function RootLayout({ children }) {
       >
         <AuthSessionProvider>
           <QueryProvider>
-            <Navbar/>
-            <main>{children}</main>
-            <Footer/>
-            <ScrollToTop/>
+            <LayoutShell>{children}</LayoutShell>
           </QueryProvider>
         </AuthSessionProvider>
       </body>
