@@ -3,10 +3,14 @@ import { motion } from "framer-motion";
 
 // লোগো ডেটাবেজ
 const gatewayPartners = [
-  { name: "Skrill", logo: "https://i.ibb.co.com/BV5Bnm5D/skrill-logo-png-seeklogo-511551.png", label: "Skrill" },
-  { name: "Neteller", logo: "https://i.ibb.co.com/YFpLRDrn/neteller-logo-png-seeklogo-220684.png", label: "Neteller" },
-  { name: "Perfect Money", logo: "https://i.ibb.co.com/nMZMKBDg/perfect-day-at-cococay-logo-png-seeklogo-352344.png", label: "Perfect Money" },
-  { name: "Payeer", logo: "https://i.ibb.co.com/spdbN9wM/payeer-logo-png-seeklogo-347899.png", label: "Payeer" },
+  { name: "Skrill", label: "Skrill", accent: "from-blue-600 to-cyan-500" },
+  { name: "Neteller", label: "Neteller", accent: "from-emerald-600 to-teal-500" },
+  { name: "MoneyGo", label: "MoneyGo", accent: "from-indigo-600 to-blue-500" },
+  { name: "Icash.one", label: "Icash.one", accent: "from-amber-500 to-orange-500" },
+  { name: "Perfect Money", label: "Perfect Money", accent: "from-slate-700 to-slate-500" },
+  { name: "Payeer", label: "Payeer", accent: "from-fuchsia-600 to-pink-500" },
+  { name: "Wise", label: "Wise", accent: "from-sky-600 to-indigo-500" },
+  { name: "Bank Wire", label: "Bank Wire", accent: "from-gray-700 to-slate-500" },
 ];
 
 const connectionPartners = [
@@ -17,11 +21,23 @@ const connectionPartners = [
 ];
 
 const localPartners = [
-  { name: "bKash", logo: "https://www.logo.wine/a/logo/BKash/BKash-Logo.wine.svg", label: "bKash" },
-  { name: "Nagad", logo: "https://www.logo.wine/a/logo/Nagad/Nagad-Logo.wine.svg", label: "Nagad" },
-  { name: "Rocket", logo: "https://i.ibb.co.com/LXghwFMx/dutch-bangla-rocket-logo-png-seeklogo-317692.png", label: "Rocket" },
-  { name: "Upay", logo: "https://www.logo.wine/a/logo/Upay/Upay-Logo.wine.svg", label: "Upay" },
+  { name: "bKash", label: "bKash", accent: "from-pink-600 to-rose-500" },
+  { name: "Nagad", label: "Nagad", accent: "from-orange-500 to-amber-500" },
+  { name: "Rocket", label: "Rocket", accent: "from-purple-600 to-indigo-500" },
+  { name: "Bank Transfer", label: "Bank Transfer", accent: "from-slate-700 to-slate-500" },
+  { name: "Upay", label: "Upay", accent: "from-emerald-500 to-teal-500" },
+  { name: "NPSB", label: "NPSB", accent: "from-blue-700 to-cyan-600" },
+  { name: "SureCash", label: "SureCash", accent: "from-lime-600 to-emerald-500" },
+  { name: "Tap", label: "Tap", accent: "from-gray-700 to-slate-600" },
 ];
+
+const getInitials = (name) =>
+  name
+    .split(" ")
+    .map((word) => word[0])
+    .join("")
+    .slice(0, 3)
+    .toUpperCase();
 
 const Partners = () => {
   const containerVariants = {
@@ -36,7 +52,7 @@ const Partners = () => {
 
   return (
     <section className="py-20 bg-white">
-      <div className="max-w-5xl mx-auto px-4 space-y-20">
+      <div className="max-w-6xl mx-auto px-4 space-y-20">
         
         {/* --- Category 1: Payment Gateways --- */}
         <motion.div variants={containerVariants} initial="hidden" whileInView="visible" viewport={{ once: true }}>
@@ -47,13 +63,13 @@ const Partners = () => {
             </h3>
             <div className="h-px bg-gray-100 flex-1"></div>
           </div>
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-8">
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
             {gatewayPartners.map((item, i) => (
-              <motion.div key={i} variants={itemVariants} className="bg-white border border-gray-100 rounded-[2rem] p-6 flex flex-col items-center shadow-sm hover:shadow-xl hover:border-blue-100 transition-all group">
-                <div className="h-12 w-full flex items-center justify-center mb-4">
-                  <img src={item.logo} alt={item.name} className="h-full object-contain group-hover:scale-110 transition-transform" />
+              <motion.div key={i} variants={itemVariants} className="bg-white border border-gray-100 rounded-[2rem] p-6 flex flex-col items-center shadow-sm premium-card group">
+                <div className={`h-14 w-14 rounded-2xl bg-gradient-to-r ${item.accent} text-white flex items-center justify-center font-black text-sm mb-4 shadow-lg shadow-black/10`}>
+                  {getInitials(item.name)}
                 </div>
-                <span className="text-[10px] font-black text-gray-400 uppercase tracking-widest">{item.label}</span>
+                <span className="text-[11px] font-black text-gray-700 uppercase tracking-[0.25em]">{item.label}</span>
               </motion.div>
             ))}
           </div>
@@ -69,7 +85,7 @@ const Partners = () => {
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-6">
             {connectionPartners.map((item, i) => (
               <motion.div key={i} variants={itemVariants} 
-                className={`${item.dark ? 'bg-[#f2f2fa]' : 'bg-white'} border border-gray-100 rounded-2xl p-6 flex items-center justify-center shadow-sm h-20 hover:shadow-lg transition-all`}
+                className={`${item.dark ? 'bg-[#f2f2fa]' : 'bg-white'} border border-gray-100 rounded-2xl p-6 flex items-center justify-center shadow-sm h-20 premium-card`}
               >
                 <img src={item.logo} alt={item.name} className="h-8 object-contain" />
               </motion.div>
@@ -86,13 +102,13 @@ const Partners = () => {
             </h3>
             <div className="h-px border-t-2 border-dashed border-gray-200 flex-1"></div>
           </div>
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-8">
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
             {localPartners.map((item, i) => (
-              <motion.div key={i} variants={itemVariants} className="bg-white border border-gray-100 rounded-[2rem] p-6 flex flex-col items-center shadow-sm hover:shadow-xl hover:border-green-100 transition-all group">
-                <div className="h-14 w-full flex items-center justify-center mb-2">
-                  <img src={item.logo} alt={item.name} className="h-full object-contain group-hover:scale-110 transition-transform" />
+              <motion.div key={i} variants={itemVariants} className="bg-white border border-gray-100 rounded-[2rem] p-6 flex flex-col items-center shadow-sm premium-card group">
+                <div className={`h-14 w-14 rounded-2xl bg-gradient-to-r ${item.accent} text-white flex items-center justify-center font-black text-sm mb-3 shadow-lg shadow-black/10`}>
+                  {getInitials(item.name)}
                 </div>
-                <span className="text-[10px] font-black text-gray-400 uppercase tracking-widest">{item.label}</span>
+                <span className="text-[11px] font-black text-gray-700 uppercase tracking-[0.25em]">{item.label}</span>
               </motion.div>
             ))}
           </div>
