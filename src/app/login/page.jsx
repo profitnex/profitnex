@@ -81,7 +81,7 @@ export default function LoginPage() {
           {/* Footer Text */}
           <div>
             <p className="text-blue-300 text-xs font-bold uppercase tracking-[0.2em]">
-              {"© 2024 Exonpay Exchange Service"}
+              {"(c) 2024 Exonpay Exchange Service"}
             </p>
           </div>
         </div>

@@ -2,11 +2,15 @@
 import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { signOut, useSession } from "next-auth/react";
 import { motion } from "framer-motion"; // এনিমেশনের জন্য ইমপোর্ট
 
 const Navbar = () => {
   const [isOpen, setIsOpen] = useState(false);
   const pathname = usePathname();
+  const { data: session } = useSession();
+  const role = session?.user?.role || "user";
+  const dashboardHref = role === "admin" ? "/admin" : role === "manager" ? "/manager" : "/dashboard";
 
   const navLinks = [
     { name: "Home", href: "/" },
@@ -46,20 +50,28 @@ const Navbar = () => {
             ))}
           </div>
 
-          {/* Login/Register Buttons */}
+          {/* Auth Buttons */}
           <div className="hidden md:flex items-center space-x-2">
-            <Link 
-              href="/login" 
-              className={pathname === "/login" ? activeClass : inactiveClass}
-            >
-              Login
-            </Link>
-            <Link
-              href="/register"
-              className={pathname === "/register" ? activeClass : inactiveClass}
-            >
-              Register
-            </Link>
+            {session ? (
+              <>
+                <Link href={dashboardHref} className={pathname?.startsWith(dashboardHref) ? activeClass : inactiveClass}>
+                  Dashboard
+                </Link>
+                <Link href="/dashboard/profile" className={pathname === "/dashboard/profile" ? activeClass : inactiveClass}>
+                  Profile
+                </Link>
+                <button
+                  onClick={() => signOut({ callbackUrl: "/login" })}
+                  className="text-gray-600 font-medium hover:text-blue-600 px-5 py-2 transition"
+                >
+                  Logout
+                </button>
+              </>
+            ) : (
+              <Link href="/login" className={pathname === "/login" ? activeClass : inactiveClass}>
+                Login
+              </Link>
+            )}
           </div>
 
           {/* Mobile Menu Button */}
@@ -101,8 +113,29 @@ const Navbar = () => {
             </Link>
           ))}
           <div className="flex flex-col space-y-2 border-t pt-4">
-            <Link href="/login" className={pathname === "/login" ? "bg-blue-600 text-white p-2 text-center rounded" : "text-center p-2 border"}>Login</Link>
-            <Link href="/register" className={pathname === "/register" ? "bg-blue-600 text-white p-2 text-center rounded" : "text-center p-2 border"}>Register</Link>
+            {session ? (
+              <>
+                <Link
+                  href={dashboardHref}
+                  className={pathname?.startsWith(dashboardHref) ? "bg-blue-600 text-white p-2 text-center rounded" : "text-center p-2 border"}
+                >
+                  Dashboard
+                </Link>
+                <Link
+                  href="/dashboard/profile"
+                  className={pathname === "/dashboard/profile" ? "bg-blue-600 text-white p-2 text-center rounded" : "text-center p-2 border"}
+                >
+                  Profile
+                </Link>
+                <button onClick={() => signOut({ callbackUrl: "/login" })} className="text-center p-2 border">
+                  Logout
+                </button>
+              </>
+            ) : (
+              <Link href="/login" className={pathname === "/login" ? "bg-blue-600 text-white p-2 text-center rounded" : "text-center p-2 border"}>
+                Login
+              </Link>
+            )}
           </div>
         </div>
       )}

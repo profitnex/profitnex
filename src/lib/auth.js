@@ -39,6 +39,7 @@ export const authOptions = {
           name: user.name || null,
           email: user.email || null,
           image: user.image || null,
+          role: user.role || "user",
         };
       },
     }),
@@ -58,12 +59,22 @@ export const authOptions = {
     async jwt({ token, user }) {
       if (user) {
         token.id = user.id;
+        token.role = user.role || "user";
+      }
+
+      if (!token.role && token.email) {
+        const db = await getDb();
+        const dbUser = await db.collection("users").findOne({ email: token.email });
+        token.role = dbUser?.role || "user";
       }
       return token;
     },
     async session({ session, token }) {
       if (session.user && token?.id) {
         session.user.id = token.id;
+      }
+      if (session.user && token?.role) {
+        session.user.role = token.role;
       }
       return session;
     },

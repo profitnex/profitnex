@@ -27,6 +27,8 @@ export async function POST(request) {
       email,
       emailVerified: null,
       image: null,
+      role: "user",
+      status: "active",
       hashedPassword: await hashPassword(password),
       createdAt: now,
       updatedAt: now,

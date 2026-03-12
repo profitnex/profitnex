@@ -5,7 +5,7 @@ import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import ScrollToTop from "@/components/ScrollToTop";
 
-const HIDE_CHROME_ROUTES = ["/dashboard", "/admin", "/manager"];
+const HIDE_CHROME_ROUTES = ["/dashboard", "/admin", "/manager", "/login", "/register", "/forgot-password"];
 
 export default function LayoutShell({ children }) {
   const pathname = usePathname();

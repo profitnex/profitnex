@@ -9,9 +9,9 @@ export async function GET() {
       { label: "Team SLA", value: "97.2%", delta: "+1.4%" },
     ],
     approvals: [
-      { id: "AP-9011", title: "Large transfer approval", meta: "USD → BDT • 50,000" },
-      { id: "AP-9012", title: "Manual rate override", meta: "USD → INR • 1.5% adjustment" },
-      { id: "AP-9013", title: "High-risk flag review", meta: "Neteller → Bank • 3,200 USD" },
+      { id: "AP-9011", title: "Large transfer approval", meta: "USD -> BDT | 50,000" },
+      { id: "AP-9012", title: "Manual rate override", meta: "USD -> INR | 1.5% adjustment" },
+      { id: "AP-9013", title: "High-risk flag review", meta: "Neteller -> Bank | 3,200 USD" },
     ],
     team: [
       { name: "Ayesha Khan", role: "Ops Lead", score: 94 },

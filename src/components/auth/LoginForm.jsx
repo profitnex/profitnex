@@ -3,7 +3,7 @@ import { useState } from "react";
 import { motion } from "framer-motion";
 import { Mail, Lock, Eye, EyeOff, ArrowRight, ShieldCheck, Chrome } from "lucide-react";
 import Link from "next/link";
-import { signIn } from "next-auth/react";
+import { getSession, signIn } from "next-auth/react";
 import { useRouter } from "next/navigation";
 import Swal from "sweetalert2";
 
@@ -29,7 +29,11 @@ const LoginForm = () => {
       redirect: false,
     });
     if (result?.ok) {
-      router.push("/dashboard?welcome=1");
+      const session = await getSession();
+      const role = session?.user?.role || "user";
+      const destination =
+        role === "admin" ? "/admin?welcome=1" : role === "manager" ? "/manager?welcome=1" : "/dashboard?welcome=1";
+      router.push(destination);
     } else if (result?.error) {
       await Swal.fire({
         title: "Login failed",
@@ -87,7 +91,7 @@ const LoginForm = () => {
                 name="password"
                 type={showPassword ? "text" : "password"} 
                 autoComplete="current-password"
-                placeholder="••••••••"
+                placeholder="********"
                 className="w-full bg-gray-50 border border-gray-100 focus:border-blue-300 focus:bg-white rounded-2xl py-4 pl-14 pr-12 outline-none transition-all font-medium text-gray-700"
               />
               <button 
@@ -138,14 +142,11 @@ const LoginForm = () => {
           </button>
         </div>
 
-        {/* Sign Up Link */}
-        <div className="mt-10 text-center">
-          <p className="text-gray-500 text-sm">
-            {"Don't have an account? "}
-            <Link href="/register" className="text-blue-600 font-bold hover:underline">
-              {"Create Free Account"}
-            </Link>
-          </p>
+        <div className="mt-10 text-center space-y-2">
+          <p className="text-gray-500 text-sm">Need access? Contact support to get your account enabled.</p>
+          <Link href="/contact" className="text-blue-600 font-bold hover:underline text-sm">
+            {"Contact Support"}
+          </Link>
         </div>
       </motion.div>
     </div>

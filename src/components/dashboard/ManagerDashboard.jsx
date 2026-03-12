@@ -1,14 +1,9 @@
 "use client";
 import { useQuery } from "@tanstack/react-query";
-import {
-  Briefcase,
-  Users,
-  ClipboardCheck,
-  TrendingUp,
-  CalendarCheck,
-  BadgeCheck,
-  ArrowUpRight,
-} from "lucide-react";
+import { Users, ClipboardCheck, TrendingUp, CalendarCheck, BadgeCheck, ArrowUpRight } from "lucide-react";
+import DashboardLayout from "@/components/dashboard/DashboardLayout";
+import Link from "next/link";
+import Sparkline from "@/components/dashboard/Sparkline";
 
 async function fetchManagerDashboard() {
   const res = await fetch("/api/dashboard/manager");
@@ -32,71 +27,60 @@ export default function ManagerDashboard() {
 
   const { stats, approvals, team, targets } = data;
 
+  const navItems = [
+    { label: "Dashboard", href: "/manager", icon: TrendingUp },
+    { label: "Approvals", href: "/manager/approvals", icon: ClipboardCheck },
+    { label: "Team", href: "/manager/team", icon: Users },
+    { label: "Targets", href: "/manager/targets", icon: CalendarCheck },
+    { label: "Reports", href: "/manager/reports", icon: BadgeCheck },
+  ];
+
   return (
-    <div className="min-h-screen bg-[#f4f7fb]">
-      <div className="max-w-6xl mx-auto px-6 py-10">
-        <div className="grid grid-cols-1 lg:grid-cols-[260px_1fr] gap-8">
-          <aside className="bg-slate-900 text-white rounded-3xl p-6 space-y-8 shadow-xl">
-            <div className="flex items-center gap-3">
-              <div className="h-12 w-12 rounded-2xl bg-white/10 flex items-center justify-center">
-                <Briefcase size={22} />
-              </div>
-              <div>
-                <p className="text-sm text-white/70">Manager Panel</p>
-                <p className="font-bold text-lg">Operations</p>
-              </div>
-            </div>
-
-            <nav className="space-y-3 text-sm font-semibold">
-              <button className="w-full flex items-center justify-between px-4 py-3 rounded-2xl bg-white/10">
-                <span>Dashboard</span>
-                <TrendingUp size={16} />
-              </button>
-              <button className="w-full flex items-center justify-between px-4 py-3 rounded-2xl hover:bg-white/10">
-                <span>Approvals</span>
-                <ClipboardCheck size={16} />
-              </button>
-              <button className="w-full flex items-center justify-between px-4 py-3 rounded-2xl hover:bg-white/10">
-                <span>Team</span>
-                <Users size={16} />
-              </button>
-              <button className="w-full flex items-center justify-between px-4 py-3 rounded-2xl hover:bg-white/10">
-                <span>Targets</span>
-                <CalendarCheck size={16} />
-              </button>
-            </nav>
-          </aside>
-
-          <section className="space-y-6">
-            <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-              {stats.map((item) => (
-                <div key={item.label} className="bg-white rounded-3xl p-5 shadow-sm">
-                  <p className="text-xs text-gray-400">{item.label}</p>
-                  <p className="text-2xl font-black text-slate-900">{item.value}</p>
-                  <p className={`text-xs font-semibold mt-2 ${item.delta.startsWith("+") ? "text-emerald-600" : "text-rose-500"}`}>
-                    {item.delta} this week
-                  </p>
+    <DashboardLayout
+      role="manager"
+      title="Operations Overview"
+      subtitle="Manager"
+      user={{ name: "Operations" }}
+      navItems={navItems}
+      actions={[
+        { label: "Create Task", href: "/manager/approvals", variant: "primary" },
+        { label: "Download Report", href: "/manager/reports" },
+      ]}
+    >
+            <div className="grid grid-cols-1 md:grid-cols-4 gap-4 fade-up">
+              {stats.map((item, index) => (
+                <div key={item.label} className="bg-white rounded-3xl p-5 shadow-sm border border-slate-100 premium-card">
+                  <div className="flex items-start justify-between">
+                    <div>
+                      <p className="text-xs text-gray-400">{item.label}</p>
+                      <p className="text-2xl font-black text-slate-900">{item.value}</p>
+                      <p className={`text-xs font-semibold mt-2 ${item.delta.startsWith("+") ? "text-emerald-600" : "text-rose-500"}`}>
+                        {item.delta} this week
+                      </p>
+                    </div>
+                    <Sparkline data={[10 + index, 12 + index, 16 + index, 18 + index, 20 + index, 22 + index, 24 + index]} />
+                  </div>
                 </div>
               ))}
             </div>
 
-            <div className="grid grid-cols-1 lg:grid-cols-[1.3fr_1fr] gap-6">
-              <div className="bg-white rounded-3xl p-6 shadow-sm">
+            <div className="grid grid-cols-1 lg:grid-cols-[1.3fr_1fr] gap-6 fade-up">
+              <div className="bg-white rounded-3xl p-6 shadow-sm premium-card">
                 <h3 className="font-bold text-lg mb-4">Pending Approvals</h3>
                 <div className="space-y-3">
                   {approvals.map((item) => (
-                    <div key={item.id} className="flex flex-wrap items-center justify-between gap-4 p-4 border border-gray-100 rounded-2xl">
+                    <div key={item.id} className="flex flex-wrap items-center justify-between gap-4 p-4 border border-gray-100 rounded-2xl premium-card">
                       <div>
                         <p className="font-semibold text-slate-900">{item.title}</p>
                         <p className="text-xs text-gray-400">{item.meta}</p>
                       </div>
-                      <button className="text-xs font-semibold text-blue-600">Review</button>
+                      <Link href="/manager/approvals" className="text-xs font-semibold text-blue-600">Review</Link>
                     </div>
                   ))}
                 </div>
               </div>
 
-              <div className="bg-white rounded-3xl p-6 shadow-sm">
+              <div className="bg-white rounded-3xl p-6 shadow-sm premium-card">
                 <h3 className="font-bold text-lg mb-4">Team Performance</h3>
                 <div className="space-y-4">
                   {team.map((member) => (
@@ -112,7 +96,7 @@ export default function ManagerDashboard() {
               </div>
             </div>
 
-            <div className="bg-white rounded-3xl p-6 shadow-sm">
+            <div className="bg-white rounded-3xl p-6 shadow-sm premium-card fade-up">
               <div className="flex items-center justify-between mb-4">
                 <h3 className="font-bold text-lg">Monthly Targets</h3>
                 <BadgeCheck size={18} className="text-emerald-500" />
@@ -129,13 +113,11 @@ export default function ManagerDashboard() {
                   </div>
                 ))}
               </div>
-              <button className="mt-6 text-sm font-semibold text-blue-600 inline-flex items-center gap-1">
+              <Link href="/manager/reports" className="mt-6 text-sm font-semibold text-blue-600 inline-flex items-center gap-1">
                 View full report <ArrowUpRight size={16} />
-              </button>
+              </Link>
             </div>
-          </section>
-        </div>
-      </div>
-    </div>
+    </DashboardLayout>
   );
 }
+
