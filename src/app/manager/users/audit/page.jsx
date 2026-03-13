@@ -89,7 +89,7 @@ export default function ManagerUserAuditPage() {
                     <p className="text-xs text-slate-400">User: {entry.userId}</p>
                   </div>
                   <div className="text-right text-xs text-slate-500">
-                    {entry.from} -> {entry.to}
+                    {entry.from} {"->"} {entry.to}
                   </div>
                 </div>
                 {entry.note ? <p className="text-xs text-slate-500 mt-2">{entry.note}</p> : null}

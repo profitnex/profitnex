@@ -152,7 +152,7 @@ export default function ManagerTransactionAuditPage() {
                 <div className="flex flex-wrap items-center justify-between gap-4">
                   <div>
                     <p className="text-sm font-semibold text-slate-900">
-                      {entry.from} -> {entry.to}
+                      {entry.from} {"->"} {entry.to}
                     </p>
                     <p className="text-xs text-slate-400">
                       {entry.referenceId} · {entry.amount} {entry.currency}
