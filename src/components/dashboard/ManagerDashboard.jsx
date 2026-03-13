@@ -1,6 +1,6 @@
 "use client";
 import { useQuery } from "@tanstack/react-query";
-import { Users, ClipboardCheck, TrendingUp, CalendarCheck, BadgeCheck, ArrowUpRight } from "lucide-react";
+import { Users, ClipboardCheck, TrendingUp, CalendarCheck, BadgeCheck, ArrowUpRight, Wallet } from "lucide-react";
 import DashboardLayout from "@/components/dashboard/DashboardLayout";
 import Link from "next/link";
 import Sparkline from "@/components/dashboard/Sparkline";
@@ -30,6 +30,8 @@ export default function ManagerDashboard() {
   const navItems = [
     { label: "Dashboard", href: "/manager", icon: TrendingUp },
     { label: "Approvals", href: "/manager/approvals", icon: ClipboardCheck },
+    { label: "Transactions", href: "/manager/transactions", icon: Wallet },
+    { label: "Users", href: "/manager/users", icon: Users },
     { label: "Team", href: "/manager/team", icon: Users },
     { label: "Targets", href: "/manager/targets", icon: CalendarCheck },
     { label: "Reports", href: "/manager/reports", icon: BadgeCheck },

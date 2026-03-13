@@ -1,11 +1,13 @@
 "use client";
-import { Users, ClipboardCheck, TrendingUp, CalendarCheck, BadgeCheck } from "lucide-react";
+import { Users, ClipboardCheck, TrendingUp, CalendarCheck, BadgeCheck, Wallet } from "lucide-react";
 import DashboardLayout from "@/components/dashboard/DashboardLayout";
 
 export default function ManagerTargetsPage() {
   const navItems = [
     { label: "Dashboard", href: "/manager", icon: TrendingUp },
     { label: "Approvals", href: "/manager/approvals", icon: ClipboardCheck },
+    { label: "Transactions", href: "/manager/transactions", icon: Wallet },
+    { label: "Users", href: "/manager/users", icon: Users },
     { label: "Team", href: "/manager/team", icon: Users },
     { label: "Targets", href: "/manager/targets", icon: CalendarCheck },
     { label: "Reports", href: "/manager/reports", icon: BadgeCheck },

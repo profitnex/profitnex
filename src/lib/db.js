@@ -40,6 +40,14 @@ export async function ensureIndexes() {
       { identifier: 1, token: 1 },
       { unique: true }
     );
+    await db.collection("transactions").createIndex({ userId: 1, createdAt: -1 });
+    await db.collection("transactions").createIndex({ userId: 1, status: 1, createdAt: -1 });
+    await db.collection("transactions").createIndex({ referenceId: 1 });
+    await db.collection("rates").createIndex({ pair: 1 }, { unique: true });
+    await db.collection("rates").createIndex({ active: 1, updatedAt: -1 });
+    await db.collection("rates_history").createIndex({ rateId: 1, createdAt: -1 });
+    await db.collection("user_audit").createIndex({ createdAt: -1 });
+    await db.collection("user_audit").createIndex({ userId: 1, createdAt: -1 });
   })();
 
   if (process.env.NODE_ENV !== "production") {

@@ -1,6 +1,6 @@
 "use client";
 import { useQuery } from "@tanstack/react-query";
-import { ArrowDownLeft, BadgeCheck, Wallet, LayoutDashboard, Repeat, LifeBuoy, Bell, Sparkles, ShieldCheck } from "lucide-react";
+import { ArrowDownLeft, BadgeCheck, Wallet, LayoutDashboard, Repeat, LifeBuoy, Bell, Sparkles, ShieldCheck, Timer } from "lucide-react";
 import Sparkline from "@/components/dashboard/Sparkline";
 import { useEffect } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -16,7 +16,7 @@ async function fetchUserDashboard() {
 }
 
 export default function UserDashboard() {
-  const { data, isLoading } = useQuery({ queryKey: ["dashboard", "user"], queryFn: fetchUserDashboard });
+  const { data, isLoading, isError, error } = useQuery({ queryKey: ["dashboard", "user"], queryFn: fetchUserDashboard });
   const searchParams = useSearchParams();
   const router = useRouter();
 
@@ -41,7 +41,44 @@ export default function UserDashboard() {
     );
   }
 
+  if (isError || !data) {
+    return (
+      <div className="p-10">
+        <div className="rounded-2xl border border-rose-100 bg-rose-50 p-4 text-sm text-rose-600">
+          {error?.message || "Unable to load dashboard data."}
+        </div>
+      </div>
+    );
+  }
+
   const { user, todayRates, stats, recentTransactions } = data;
+
+  const statusCards = [
+    {
+      label: "Available Balance",
+      value: `$${stats.balance.toLocaleString()}`,
+      note: "Withdrawable now",
+      trend: [12, 14, 16, 18, 20, 22, 24],
+      icon: Wallet,
+      accent: "from-emerald-500 to-emerald-300",
+    },
+    {
+      label: "Pending Release",
+      value: `$${stats.reserved}`,
+      note: "Awaiting settlement",
+      trend: [6, 7, 8, 7, 9, 10, 12],
+      icon: Timer,
+      accent: "from-amber-500 to-amber-300",
+    },
+    {
+      label: "Rewards Earned",
+      value: `$${stats.bonus}`,
+      note: `Bonus ${user.bonusRate}% active`,
+      trend: [2, 3, 4, 6, 7, 8, 10],
+      icon: Sparkles,
+      accent: "from-blue-600 to-blue-400",
+    },
+  ];
 
   const handleComingSoon = (label) => {
     Swal.fire({
@@ -69,6 +106,7 @@ export default function UserDashboard() {
       subtitle="Dashboard"
       user={user}
       navItems={navItems}
+      statusCards={statusCards}
       actions={[
         { label: "Start Exchange", href: "/dashboard/exchange", variant: "primary" },
         { label: "Live Rates", href: "/dashboard/rates" },

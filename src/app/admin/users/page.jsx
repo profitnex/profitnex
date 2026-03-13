@@ -1,9 +1,106 @@
 "use client";
-import Link from "next/link";
-import { Users, Wallet, TrendingUp, Settings, Home, BadgePercent, Newspaper } from "lucide-react";
+import { useMemo, useState } from "react";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useSession } from "next-auth/react";
+import { Users, Wallet, TrendingUp, Settings, Home, BadgePercent, Newspaper, UserCheck, UserX } from "lucide-react";
 import DashboardLayout from "@/components/dashboard/DashboardLayout";
+import TransactionsPagination from "@/components/transactions/TransactionsPagination";
+
+async function fetchUsers({ queryKey }) {
+  const [, params] = queryKey;
+  const query = new URLSearchParams(params);
+  const res = await fetch(`/api/users?${query.toString()}`);
+  if (!res.ok) {
+    throw new Error("Failed to load users");
+  }
+  return res.json();
+}
+
+async function updateUserRole({ id, role }) {
+  const res = await fetch(`/api/users/${id}/role`, {
+    method: "PATCH",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ role }),
+  });
+  if (!res.ok) {
+    const error = await res.json();
+    throw new Error(error?.error || "Unable to update role.");
+  }
+  return res.json();
+}
+
+async function updateUserStatus({ id, status }) {
+  const res = await fetch(`/api/users/${id}/status`, {
+    method: "PATCH",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ status }),
+  });
+  if (!res.ok) {
+    const error = await res.json();
+    throw new Error(error?.error || "Unable to update status.");
+  }
+  return res.json();
+}
+
+async function bulkUpdateRoles({ ids, role }) {
+  const res = await fetch(`/api/users/bulk`, {
+    method: "PATCH",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ ids, role }),
+  });
+  if (!res.ok) {
+    const error = await res.json();
+    throw new Error(error?.error || "Unable to update roles.");
+  }
+  return res.json();
+}
 
 export default function AdminUsersPage() {
+  const { data: session } = useSession();
+  const queryClient = useQueryClient();
+  const [search, setSearch] = useState("");
+  const [page, setPage] = useState(1);
+  const [selected, setSelected] = useState([]);
+  const [bulkRole, setBulkRole] = useState("user");
+
+  const params = useMemo(() => {
+    const output = { page: String(page), limit: "20" };
+    if (search) output.q = search;
+    return output;
+  }, [search, page]);
+
+  const { data, isLoading, isError, error } = useQuery({
+    queryKey: ["users", params],
+    queryFn: fetchUsers,
+    placeholderData: (previous) => previous,
+  });
+
+  const updateRoleMutation = useMutation({
+    mutationFn: updateUserRole,
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["users"] });
+    },
+  });
+
+  const updateStatusMutation = useMutation({
+    mutationFn: updateUserStatus,
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["users"] });
+    },
+  });
+
+  const bulkMutation = useMutation({
+    mutationFn: bulkUpdateRoles,
+    onSuccess: () => {
+      setSelected([]);
+      queryClient.invalidateQueries({ queryKey: ["users"] });
+    },
+  });
+
+  const stats = data?.stats || { active: 0, blocked: 0, pending: 0 };
+  const items = data?.items || [];
+  const meta = data?.meta || { page: 1, totalPages: 1, total: 0 };
+
   const navItems = [
     { label: "Dashboard", href: "/admin", icon: TrendingUp },
     { label: "Users", href: "/admin/users", icon: Users },
@@ -14,57 +111,157 @@ export default function AdminUsersPage() {
     { label: "Homepage", href: "/admin/homepage", icon: Home },
   ];
 
+  const toggleSelect = (id) => {
+    setSelected((current) =>
+      current.includes(id) ? current.filter((item) => item !== id) : [...current, id]
+    );
+  };
+
+  const toggleAll = () => {
+    if (selected.length === items.length) {
+      setSelected([]);
+    } else {
+      setSelected(items.map((user) => user.id));
+    }
+  };
+
   return (
     <DashboardLayout
       role="admin"
       title="User Management"
       subtitle="Admin"
-      user={{ name: "ExonPay" }}
+      user={{ name: session?.user?.name || "Admin" }}
       navItems={navItems}
       actions={[
         { label: "Invite User", href: "/admin/users", variant: "primary" },
         { label: "Export", href: "/admin/users" },
+        { label: "Audit Log", href: "/admin/users/audit" },
       ]}
     >
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4 fade-up">
-        {["Active", "Blocked", "Pending"].map((label) => (
-          <div key={label} className="bg-white rounded-3xl p-5 shadow-sm border border-slate-100 premium-card">
-            <p className="text-xs text-gray-400">{label} Users</p>
-            <p className="text-2xl font-black text-slate-900">--</p>
+        {[
+          { label: "Active", value: stats.active },
+          { label: "Blocked", value: stats.blocked },
+          { label: "Pending", value: stats.pending },
+        ].map((item) => (
+          <div key={item.label} className="bg-white rounded-3xl p-5 shadow-sm border border-slate-100 premium-card">
+            <p className="text-xs text-gray-400">{item.label} Users</p>
+            <p className="text-2xl font-black text-slate-900">{item.value}</p>
           </div>
         ))}
       </div>
 
       <div className="bg-white rounded-3xl p-6 shadow-sm premium-card fade-up">
-        <div className="flex items-center justify-between mb-4">
+        <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
           <h2 className="font-bold text-lg">All Users</h2>
-          <input
-            className="px-4 py-2 rounded-full border border-slate-200 text-sm"
-            placeholder="Search name or email"
-          />
+          <div className="flex flex-wrap items-center gap-3">
+            <input
+              value={search}
+              onChange={(event) => {
+                setSearch(event.target.value);
+                setPage(1);
+              }}
+              className="px-4 py-2 rounded-full border border-slate-200 text-sm"
+              placeholder="Search name or email"
+            />
+            <select
+              value={bulkRole}
+              onChange={(event) => setBulkRole(event.target.value)}
+              className="text-xs font-semibold border border-slate-200 rounded-full px-3 py-2"
+            >
+              <option value="user">User</option>
+              <option value="manager">Manager</option>
+              <option value="admin">Admin</option>
+            </select>
+            <button
+              onClick={() => bulkMutation.mutate({ ids: selected, role: bulkRole })}
+              disabled={!selected.length}
+              className="px-4 py-2 rounded-full bg-slate-900 text-white text-xs font-semibold disabled:opacity-50"
+            >
+              Bulk Update
+            </button>
+          </div>
         </div>
-        <div className="space-y-3">
-          {[
-            { name: "Ayesha Khan", email: "ayesha@example.com", status: "Active" },
-            { name: "John Doe", email: "john@example.com", status: "Blocked" },
-            { name: "Rahim", email: "rahim@example.com", status: "Active" },
-          ].map((user) => (
-            <div key={user.email} className="flex items-center justify-between p-4 border border-gray-100 rounded-2xl premium-card">
-              <div>
-                <p className="font-semibold text-slate-900">{user.name}</p>
-                <p className="text-xs text-gray-400">{user.email}</p>
+
+        {isError ? (
+          <div className="mb-4 rounded-2xl border border-rose-100 bg-rose-50 p-4 text-sm text-rose-600">
+            {error?.message || "Unable to load users."}
+          </div>
+        ) : null}
+
+        {isLoading ? (
+          <div className="h-24 rounded-2xl bg-slate-100 animate-pulse"></div>
+        ) : (
+          <div className="space-y-3">
+            <button
+              onClick={toggleAll}
+              className="text-xs text-slate-500 underline"
+            >
+              {selected.length === items.length ? "Clear selection" : "Select all"}
+            </button>
+            {items.map((user) => {
+              const isSelf = user.id === session?.user?.id;
+              const isBlocked = user.status === "blocked";
+              return (
+                <div key={user.id} className="flex flex-wrap items-center justify-between gap-4 p-4 border border-gray-100 rounded-2xl premium-card">
+                  <div className="flex items-center gap-3">
+                    <input
+                      type="checkbox"
+                      checked={selected.includes(user.id)}
+                      onChange={() => toggleSelect(user.id)}
+                      className="h-4 w-4"
+                    />
+                    <div>
+                      <p className="font-semibold text-slate-900">{user.name || "Unnamed"}</p>
+                      <p className="text-xs text-gray-400">{user.email}</p>
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-3">
+                    <span className={`text-xs font-semibold ${user.status === "active" ? "text-green-600" : "text-red-500"}`}>
+                      {user.status}
+                    </span>
+                    <button
+                      onClick={() => updateStatusMutation.mutate({ id: user.id, status: isBlocked ? "active" : "blocked" })}
+                      disabled={isSelf || user.role === "admin"}
+                      className={`text-xs font-semibold px-3 py-2 rounded-full border ${isBlocked ? "border-emerald-200 text-emerald-600" : "border-rose-200 text-rose-600"}`}
+                    >
+                      {isBlocked ? (
+                        <span className="inline-flex items-center gap-1"><UserCheck size={14} /> Unblock</span>
+                      ) : (
+                        <span className="inline-flex items-center gap-1"><UserX size={14} /> Block</span>
+                      )}
+                    </button>
+                    <select
+                      value={user.role}
+                      disabled={isSelf}
+                      onChange={(event) =>
+                        updateRoleMutation.mutate({ id: user.id, role: event.target.value })
+                      }
+                      className="text-xs font-semibold border border-slate-200 rounded-full px-3 py-2"
+                    >
+                      <option value="user">User</option>
+                      <option value="manager">Manager</option>
+                      <option value="admin">Admin</option>
+                    </select>
+                  </div>
+                </div>
+              );
+            })}
+            {!items.length ? (
+              <div className="border border-dashed border-slate-200 rounded-3xl p-8 text-center text-slate-500">
+                <p className="text-lg font-semibold text-slate-700">No users found</p>
+                <p className="text-sm mt-2">Try adjusting your search.</p>
               </div>
-              <div className="flex items-center gap-3">
-                <span className={`text-xs font-semibold ${user.status === "Active" ? "text-green-600" : "text-red-500"}`}>
-                  {user.status}
-                </span>
-                <Link href="/admin/users" className="text-xs font-semibold text-blue-600">Manage</Link>
-              </div>
-            </div>
-          ))}
-        </div>
+            ) : null}
+          </div>
+        )}
+
+        <TransactionsPagination
+          page={meta.page}
+          totalPages={meta.totalPages}
+          onPageChange={setPage}
+        />
       </div>
     </DashboardLayout>
   );
 }
-

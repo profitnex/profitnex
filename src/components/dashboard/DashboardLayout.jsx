@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { LogOut, Menu, X } from "lucide-react";
@@ -13,6 +13,7 @@ export default function DashboardLayout({
   user,
   navItems = [],
   actions = [],
+  statusCards,
   children,
 }) {
   const pathname = usePathname();
@@ -20,6 +21,32 @@ export default function DashboardLayout({
   const displayName = user?.name || "ExonPay";
   const displayRole = role.charAt(0).toUpperCase() + role.slice(1);
   const dashboardTitle = title || `${displayRole} Dashboard`;
+
+  const defaultCards = [
+    {
+      label: "Trust Score",
+      value: "98.7%",
+      note: "Based on compliance + SLA",
+      trend: [72, 76, 78, 82, 85, 90, 98],
+      accent: "from-emerald-500 to-emerald-300",
+    },
+    {
+      label: "Avg. Settlement",
+      value: "7m",
+      note: "International payouts",
+      trend: [18, 14, 12, 9, 8, 7, 7],
+      accent: "from-blue-500 to-blue-300",
+    },
+    {
+      label: "Risk Alerts",
+      value: "Low",
+      note: "No flags in 24h",
+      trend: [22, 18, 14, 12, 9, 7, 6],
+      accent: "from-amber-500 to-amber-300",
+    },
+  ];
+
+  const cardsToRender = statusCards?.length ? statusCards : defaultCards;
 
   return (
     <div className="min-h-screen bg-[#f2f5fb]">
@@ -64,7 +91,7 @@ export default function DashboardLayout({
               </div>
               <div className="bg-white/5 rounded-2xl p-4 border border-white/10">
                 <p className="text-xs text-white/60">Status</p>
-                <p className="text-sm font-semibold">Verified • Secure Access</p>
+                <p className="text-sm font-semibold">Verified - Secure Access</p>
                 <p className="text-xs text-white/60 mt-2">Last sign-in: 2 minutes ago</p>
               </div>
               <nav className="space-y-2 text-sm font-semibold mt-6">
@@ -113,7 +140,7 @@ export default function DashboardLayout({
 
             <div className="bg-white/5 rounded-2xl p-4 border border-white/10 mt-8">
               <p className="text-xs text-white/60">Status</p>
-              <p className="text-sm font-semibold">Verified • Secure Access</p>
+              <p className="text-sm font-semibold">Verified - Secure Access</p>
               <p className="text-xs text-white/60 mt-2">Last sign-in: 2 minutes ago</p>
             </div>
 
@@ -176,19 +203,22 @@ export default function DashboardLayout({
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4 fade-up">
-              {[
-                { label: "Trust Score", value: "98.7%", note: "Based on compliance + SLA", trend: [72, 76, 78, 82, 85, 90, 98] },
-                { label: "Avg. Settlement", value: "7m", note: "International payouts", trend: [18, 14, 12, 9, 8, 7, 7] },
-                { label: "Risk Alerts", value: "Low", note: "No flags in 24h", trend: [22, 18, 14, 12, 9, 7, 6] },
-              ].map((item) => (
+              {cardsToRender.map((item) => (
                 <div key={item.label} className="bg-white rounded-3xl p-5 shadow-sm border border-slate-100 premium-card">
                   <div className="flex items-start justify-between">
                     <div>
-                      <p className="text-xs text-slate-400">{item.label}</p>
-                      <p className="text-2xl font-black text-slate-900">{item.value}</p>
-                      <p className="text-xs text-slate-500 mt-2">{item.note}</p>
+                      <div className="flex items-center gap-2 text-xs uppercase tracking-[0.2em] text-slate-400">
+                        {item.icon ? (
+                          <span className={`h-8 w-8 rounded-2xl bg-gradient-to-br ${item.accent || "from-slate-500 to-slate-300"} text-white flex items-center justify-center`}>
+                            <item.icon size={14} />
+                          </span>
+                        ) : null}
+                        <span>{item.label}</span>
+                      </div>
+                      <p className="text-2xl font-black text-slate-900 mt-2">{item.value}</p>
+                      {item.note ? <p className="text-xs text-slate-500 mt-2">{item.note}</p> : null}
                     </div>
-                    <Sparkline data={item.trend} />
+                    {item.trend ? <Sparkline data={item.trend} /> : null}
                   </div>
                 </div>
               ))}
