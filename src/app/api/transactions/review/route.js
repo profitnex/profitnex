@@ -46,6 +46,9 @@ export async function POST(request) {
         rating,
         tags,
         comment,
+        approved: false,
+        approvedAt: null,
+        approvedBy: null,
         createdAt: new Date(),
         reviewerId: userId,
       },
@@ -69,3 +72,5 @@ export async function POST(request) {
 
   return NextResponse.json({ ok: true });
 }
+
+

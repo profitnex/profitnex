@@ -108,7 +108,7 @@ const Navbar = () => {
             ease: "linear",
           }}
           className="w-full h-full bg-gradient-to-r from-blue-500 via-cyan-400 via-indigo-500 to-purple-500"
-          style={{ width: "200%" }} // মসৃণ লুপের জন্য ডাবল উইডথ
+          style={{ width: "200%" }} 
         />
       </div>
 

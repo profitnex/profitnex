@@ -3,7 +3,7 @@ import { useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useSession } from "next-auth/react";
 import Swal from "sweetalert2";
-import { Users, Wallet, TrendingUp, Settings, Home, BadgePercent, Newspaper, UserCheck, UserX } from "lucide-react";
+import { Users, Wallet, TrendingUp, Settings, Home, BadgePercent, Newspaper, UserCheck, UserX, MessageSquare } from "lucide-react";
 import DashboardLayout from "@/components/dashboard/DashboardLayout";
 import TransactionsPagination from "@/components/transactions/TransactionsPagination";
 
@@ -182,6 +182,7 @@ export default function AdminUsersPage() {
     { label: "Users", href: "/admin/users", icon: Users },
     { label: "Transactions", href: "/admin/transactions", icon: Wallet },
     { label: "Exchange Rates", href: "/admin/rates", icon: Settings },
+    { label: "Reviews", href: "/admin/reviews", icon: MessageSquare },
     { label: "Bonus", href: "/admin/bonus", icon: BadgePercent },
     { label: "Blog Posts", href: "/admin/blog", icon: Newspaper },
     { label: "Homepage", href: "/admin/homepage", icon: Home },
@@ -347,6 +348,9 @@ export default function AdminUsersPage() {
     </DashboardLayout>
   );
 }
+
+
+
 
 
 

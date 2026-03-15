@@ -2,19 +2,7 @@
 import { useQuery } from "@tanstack/react-query";
 import Link from "next/link";
 import {
-  Users,
-  Wallet,
-  TrendingUp,
-  Settings,
-  ScrollText,
-  Home,
-  BadgePercent,
-  Newspaper,
-  ArrowUpRight,
-  Activity,
-  ShieldCheck,
-  Clock,
-} from "lucide-react";
+  Users, Wallet, TrendingUp, Settings, ScrollText, Home, BadgePercent, Newspaper, ArrowUpRight, Activity, ShieldCheck, Clock, MessageSquare } from "lucide-react";
 import DashboardLayout from "@/components/dashboard/DashboardLayout";
 
 async function fetchAdminDashboard() {
@@ -62,6 +50,7 @@ export default function AdminDashboard() {
     { label: "Users", href: "/admin/users", icon: Users },
     { label: "Transactions", href: "/admin/transactions", icon: Wallet },
     { label: "Exchange Rates", href: "/admin/rates", icon: Settings },
+    { label: "Reviews", href: "/admin/reviews", icon: MessageSquare },
     { label: "Bonus", href: "/admin/bonus", icon: BadgePercent },
     { label: "Blog Posts", href: "/admin/blog", icon: Newspaper },
     { label: "Homepage", href: "/admin/homepage", icon: Home },
@@ -98,6 +87,7 @@ export default function AdminDashboard() {
     { label: "Manage Users", href: "/admin/users", desc: "Role & status control" },
     { label: "Approve Transactions", href: "/admin/transactions", desc: "Review queue" },
     { label: "Update Rates", href: "/admin/rates", desc: "Live pricing" },
+    { label: "Approve Reviews", href: "/admin/reviews", desc: "Moderate feedback" },
     { label: "Edit Homepage", href: "/admin/homepage", desc: "Marketing content" },
   ];
 
@@ -266,3 +256,8 @@ export default function AdminDashboard() {
     </DashboardLayout>
   );
 }
+
+
+
+
+

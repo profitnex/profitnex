@@ -1,6 +1,7 @@
 ﻿"use client";
 import { useMemo, useState } from "react";
 import { ArrowRightLeft, ArrowUpRight, BadgeCheck, ShieldCheck } from "lucide-react";
+import { useExchangeRatesQuery } from "@/components/exchange/useExchangeRatesQuery";
 
 const internationalMethods = [
   { id: "skrill", label: "Skrill" },
@@ -19,22 +20,46 @@ const localMethods = [
   { id: "bank", label: "Bank Transfer" },
 ];
 
-const rateTable = {
-  bkash: 117.6,
-  nagad: 117.2,
-  rocket: 116.8,
-  bank: 118.1,
-};
+const DEFAULT_RATE = { rate: 117.0, fee: 2 };
+
+const normalizeToken = (value) =>
+  String(value || "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]/g, "");
 
 export default function ExchangeForm() {
   const [fromMethod, setFromMethod] = useState(internationalMethods[0].id);
   const [toMethod, setToMethod] = useState(localMethods[0].id);
   const [amount, setAmount] = useState("100");
+  const { data } = useExchangeRatesQuery();
+
+  const rateByMethod = useMemo(() => {
+    const items = data?.items || [];
+    const map = {};
+    items.forEach((item) => {
+      const pair = String(item.pair || "");
+      const [, quote] = pair.split("/");
+      const quoteKey = normalizeToken(quote);
+      if (!quoteKey) return;
+      map[quoteKey] = {
+        rate: Number(item.rate || 0),
+        fee: Number(item.fee ?? DEFAULT_RATE.fee),
+      };
+    });
+    return map;
+  }, [data]);
+
+  const selectedMethodKey = useMemo(() => {
+    const selected = localMethods.find((item) => item.id === toMethod);
+    return normalizeToken(selected?.label || toMethod);
+  }, [toMethod]);
 
   const numericAmount = Number(amount) || 0;
-  const rate = rateTable[toMethod] || 117.0;
+  const selectedRate = rateByMethod[selectedMethodKey] || DEFAULT_RATE;
+  const rate = Number(selectedRate.rate || 0);
   const receive = numericAmount * rate;
-  const fee = receive * 0.02;
+  const feePercent = Number(selectedRate.fee ?? DEFAULT_RATE.fee);
+  const fee = receive * (feePercent / 100);
   const finalAmount = receive - fee;
 
   const fromLabel = useMemo(
@@ -130,7 +155,7 @@ export default function ExchangeForm() {
               <span className="font-semibold text-slate-900">{rate.toFixed(2)} BDT</span>
             </div>
             <div className="flex items-center justify-between">
-              <span className="text-slate-500">Fee (2%)</span>
+              <span className="text-slate-500">Fee ({feePercent.toFixed(2)}%)</span>
               <span className="font-semibold text-slate-900">{fee.toFixed(2)} BDT</span>
             </div>
           </div>

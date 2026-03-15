@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import { Users, Wallet, TrendingUp, Settings, Home, BadgePercent, Newspaper } from "lucide-react";
+import { Users, Wallet, TrendingUp, Settings, Home, BadgePercent, Newspaper, MessageSquare } from "lucide-react";
 import DashboardLayout from "@/components/dashboard/DashboardLayout";
 
 export default function AdminBlogPage() {
@@ -9,6 +9,7 @@ export default function AdminBlogPage() {
     { label: "Users", href: "/admin/users", icon: Users },
     { label: "Transactions", href: "/admin/transactions", icon: Wallet },
     { label: "Exchange Rates", href: "/admin/rates", icon: Settings },
+    { label: "Reviews", href: "/admin/reviews", icon: MessageSquare },
     { label: "Bonus", href: "/admin/bonus", icon: BadgePercent },
     { label: "Blog Posts", href: "/admin/blog", icon: Newspaper },
     { label: "Homepage", href: "/admin/homepage", icon: Home },
@@ -50,4 +51,7 @@ export default function AdminBlogPage() {
     </DashboardLayout>
   );
 }
+
+
+
 
