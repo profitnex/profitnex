@@ -1,6 +1,10 @@
 import { NextResponse } from "next/server";
+import { ObjectId } from "mongodb";
 import { getToken } from "next-auth/jwt";
-import { getDb } from "@/lib/db";
+import { ensureIndexes, withTransaction, getDb } from "@/lib/db";
+import { hashPassword } from "@/lib/passwords";
+
+const ALLOWED_ROLES = ["user", "manager", "admin"];
 
 export async function GET(request) {
   const token = await getToken({ req: request });
@@ -63,4 +67,64 @@ export async function GET(request) {
       createdAt: user.createdAt || null,
     })),
   });
+}
+
+export async function POST(request) {
+  const token = await getToken({ req: request });
+  if (!token || token.role !== "admin") {
+    return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+  }
+
+  try {
+    const body = await request.json();
+    const name = body?.name?.trim() || null;
+    const email = body?.email?.toLowerCase().trim();
+    const password = body?.password;
+    const role = body?.role || "user";
+
+    if (!email || !password) {
+      return NextResponse.json({ error: "Email and password are required." }, { status: 400 });
+    }
+
+    if (password.length < 8) {
+      return NextResponse.json({ error: "Password must be at least 8 characters." }, { status: 400 });
+    }
+
+    if (!ALLOWED_ROLES.includes(role)) {
+      return NextResponse.json({ error: "Invalid role." }, { status: 400 });
+    }
+
+    await ensureIndexes();
+
+    const now = new Date();
+    const user = {
+      _id: new ObjectId(),
+      name,
+      email,
+      emailVerified: null,
+      image: null,
+      role,
+      status: "active",
+      hashedPassword: await hashPassword(password),
+      createdAt: now,
+      updatedAt: now,
+    };
+
+    const result = await withTransaction(async ({ session, db }) => {
+      const existing = await db.collection("users").findOne({ email }, { session });
+      if (existing) {
+        return { conflict: true };
+      }
+      await db.collection("users").insertOne(user, { session });
+      return { userId: user._id.toString() };
+    });
+
+    if (result?.conflict) {
+      return NextResponse.json({ error: "Email already in use." }, { status: 409 });
+    }
+
+    return NextResponse.json({ ok: true, userId: result.userId });
+  } catch (error) {
+    return NextResponse.json({ error: "Unable to create user." }, { status: 500 });
+  }
 }

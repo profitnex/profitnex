@@ -1,8 +1,8 @@
 "use client";
 import Link from "next/link";
+import { useQuery } from "@tanstack/react-query";
 import {
   ArrowUpRight,
-  ArrowDownLeft,
   Plus,
   CreditCard,
   LayoutDashboard,
@@ -10,16 +10,43 @@ import {
   Wallet,
   BadgeCheck,
   LifeBuoy,
+  ArrowDownLeft,
 } from "lucide-react";
 import DashboardLayout from "@/components/dashboard/DashboardLayout";
+import { useUserDashboardQuery } from "@/components/dashboard/useUserDashboardQuery";
 
-const wallets = [
-  { id: "W-1", label: "USD Wallet", balance: 12450, currency: "USD" },
-  { id: "W-2", label: "BDT Wallet", balance: 735000, currency: "BDT" },
-  { id: "W-3", label: "Reserved", balance: 350, currency: "USD" },
-];
+async function fetchWalletActivity() {
+  const res = await fetch("/api/transactions?limit=3");
+  if (!res.ok) {
+    throw new Error("Failed to load wallet activity");
+  }
+  return res.json();
+}
 
 export default function WalletPage() {
+  const { data } = useUserDashboardQuery();
+  const { data: activityData } = useQuery({
+    queryKey: ["wallet", "activity"],
+    queryFn: fetchWalletActivity,
+    staleTime: 30 * 1000,
+  });
+
+  const displayName = data?.user?.name || "Member";
+  const balance = Number(data?.stats?.balance || 0);
+  const reserved = Number(data?.stats?.reserved || 0);
+  const wallets = [
+    { id: "W-1", label: "USD Wallet", balance, currency: "USD" },
+    { id: "W-2", label: "BDT Wallet", balance: Math.round(balance * 120), currency: "BDT" },
+    { id: "W-3", label: "Reserved", balance: reserved, currency: "USD" },
+  ];
+
+  const activity = (activityData?.items || []).map((tx) => ({
+    id: tx.recordId,
+    label: `${tx.from} ? ${tx.to}`,
+    amount: tx.receive ? `+${tx.receive}` : `-${tx.amount}`,
+    date: tx.createdAt ? new Date(tx.createdAt).toLocaleDateString("en-US", { month: "short", day: "numeric" }) : "Today",
+  }));
+
   const navItems = [
     { label: "Dashboard", href: "/dashboard", icon: LayoutDashboard },
     { label: "New Exchange", href: "/dashboard/exchange", icon: Repeat },
@@ -34,7 +61,7 @@ export default function WalletPage() {
       role="user"
       title="Wallet"
       subtitle="Dashboard"
-      user={{ name: "Mahfuj" }}
+      user={{ name: displayName }}
       navItems={navItems}
       actions={[
         { label: "Add Funds", href: "/dashboard/exchange", variant: "primary" },
@@ -69,21 +96,22 @@ export default function WalletPage() {
         <div className="bg-white rounded-3xl p-6 shadow-sm premium-card">
           <h2 className="font-bold text-lg mb-4">Recent Wallet Activity</h2>
           <div className="space-y-3">
-            {[
-              { id: 1, label: "Deposit via Skrill", amount: "+$250", date: "Today" },
-              { id: 2, label: "Withdrawal to Bank", amount: "-$120", date: "Yesterday" },
-              { id: 3, label: "Bonus credited", amount: "+$35", date: "Mar 6" },
-            ].map((item) => (
+            {activity.map((item) => (
               <div key={item.id} className="flex items-center justify-between p-4 border border-gray-100 rounded-2xl premium-card">
                 <div>
                   <p className="font-semibold text-slate-900">{item.label}</p>
                   <p className="text-xs text-gray-400">{item.date}</p>
                 </div>
-                <p className={`font-bold ${item.amount.startsWith("+") ? "text-emerald-600" : "text-rose-500"}`}>
+                <p className={`font-bold ${String(item.amount).startsWith("+") ? "text-emerald-600" : "text-rose-500"}`}>
                   {item.amount}
                 </p>
               </div>
             ))}
+            {!activity.length ? (
+              <div className="rounded-2xl border border-dashed border-slate-200 p-6 text-sm text-slate-500">
+                No wallet activity yet.
+              </div>
+            ) : null}
           </div>
         </div>
 

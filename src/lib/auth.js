@@ -6,7 +6,9 @@ import { clientPromise, getDb } from "@/lib/db";
 import { verifyPassword } from "@/lib/passwords";
 
 export const authOptions = {
-  adapter: MongoDBAdapter(clientPromise),
+  adapter: MongoDBAdapter(clientPromise, {
+    databaseName: process.env.MONGODB_DB,
+  }),
   session: { strategy: "jwt" },
   providers: [
     CredentialsProvider({
@@ -82,3 +84,5 @@ export const authOptions = {
 };
 
 export default NextAuth(authOptions);
+
+

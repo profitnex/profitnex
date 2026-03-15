@@ -9,6 +9,9 @@ body {
 }
 
 .premium-card {
+  background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);
+  border: 1px solid rgba(226, 232, 240, 0.8);
+  box-shadow: 0 12px 30px rgba(15, 23, 42, 0.08);
   transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
 }
 
@@ -27,8 +30,19 @@ body {
   content: "";
   position: absolute;
   inset: 0;
-  opacity: 0.08;
+  opacity: 0.14;
   pointer-events: none;
+}
+
+.status-card::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 10%;
+  bottom: 10%;
+  width: 6px;
+  border-radius: 999px;
+  opacity: 0.6;
 }
 
 .status-completed::before {
@@ -41,6 +55,18 @@ body {
 
 .status-failed::before {
   background: linear-gradient(135deg, #ef4444, #f97316);
+}
+
+.status-completed::after {
+  background: #10b981;
+}
+
+.status-pending::after {
+  background: #f59e0b;
+}
+
+.status-failed::after {
+  background: #ef4444;
 }
 
 .fade-up {

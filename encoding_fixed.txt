@@ -1,0 +1,1 @@
+﻿C:\projects\a_real_estate_company\src\components\rates\RatesTable.jsx

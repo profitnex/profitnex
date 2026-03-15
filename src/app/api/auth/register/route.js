@@ -3,12 +3,19 @@ import { ObjectId } from "mongodb";
 import { ensureIndexes, withTransaction } from "@/lib/db";
 import { hashPassword } from "@/lib/passwords";
 
+const ALLOWED_ROLES = ["user", "manager", "admin"];
+
 export async function POST(request) {
   try {
     const body = await request.json();
     const name = body?.name?.trim();
     const email = body?.email?.toLowerCase().trim();
     const password = body?.password;
+    const requestedRole = body?.role;
+    const setupKey = body?.setupKey || request.headers.get("x-admin-setup-key");
+
+    const canSetRole =
+      Boolean(process.env.ADMIN_SETUP_KEY) && setupKey === process.env.ADMIN_SETUP_KEY;
 
     if (!email || !password) {
       return NextResponse.json({ error: "Email and password are required." }, { status: 400 });
@@ -16,6 +23,14 @@ export async function POST(request) {
 
     if (password.length < 8) {
       return NextResponse.json({ error: "Password must be at least 8 characters." }, { status: 400 });
+    }
+
+    if (requestedRole && !canSetRole) {
+      return NextResponse.json({ error: "Not allowed to set role." }, { status: 403 });
+    }
+
+    if (requestedRole && !ALLOWED_ROLES.includes(requestedRole)) {
+      return NextResponse.json({ error: "Invalid role." }, { status: 400 });
     }
 
     await ensureIndexes();
@@ -27,7 +42,7 @@ export async function POST(request) {
       email,
       emailVerified: null,
       image: null,
-      role: "user",
+      role: requestedRole && canSetRole ? requestedRole : "user",
       status: "active",
       hashedPassword: await hashPassword(password),
       createdAt: now,

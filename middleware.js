@@ -33,8 +33,13 @@ export async function middleware(request) {
     return NextResponse.redirect(new URL(ROLE_FALLBACK[role] || "/dashboard", request.url));
   }
 
-  if (pathname.startsWith("/dashboard") && !["admin", "manager", "user"].includes(role)) {
-    return NextResponse.redirect(new URL("/login", request.url));
+  if (pathname.startsWith("/dashboard")) {
+    if (!["admin", "manager", "user"].includes(role)) {
+      return NextResponse.redirect(new URL("/login", request.url));
+    }
+    if (role !== "user") {
+      return NextResponse.redirect(new URL(ROLE_FALLBACK[role] || "/dashboard", request.url));
+    }
   }
 
   return NextResponse.next();

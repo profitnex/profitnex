@@ -107,6 +107,9 @@ export async function GET(request) {
       name: user.name || "Member",
       avatar: user.image || "/images/avatar.png",
       bonusRate,
+      email: user.email || "",
+      phone: user.phone || "",
+      country: user.country || "",
     },
     todayRates,
     stats: {
@@ -120,3 +123,4 @@ export async function GET(request) {
 
   return NextResponse.json(payload);
 }
+

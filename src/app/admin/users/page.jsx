@@ -2,6 +2,7 @@
 import { useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useSession } from "next-auth/react";
+import Swal from "sweetalert2";
 import { Users, Wallet, TrendingUp, Settings, Home, BadgePercent, Newspaper, UserCheck, UserX } from "lucide-react";
 import DashboardLayout from "@/components/dashboard/DashboardLayout";
 import TransactionsPagination from "@/components/transactions/TransactionsPagination";
@@ -54,6 +55,18 @@ async function bulkUpdateRoles({ ids, role }) {
   }
   return res.json();
 }
+async function createUser({ name, email, password, role }) {
+  const res = await fetch(`/api/users`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ name, email, password, role }),
+  });
+  if (!res.ok) {
+    const error = await res.json();
+    throw new Error(error?.error || "Unable to create user.");
+  }
+  return res.json();
+}
 
 export default function AdminUsersPage() {
   const { data: session } = useSession();
@@ -96,6 +109,69 @@ export default function AdminUsersPage() {
       queryClient.invalidateQueries({ queryKey: ["users"] });
     },
   });
+  const createMutation = useMutation({
+    mutationFn: createUser,
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["users"] });
+    },
+  });
+
+  const handleCreateUser = async () => {
+    const result = await Swal.fire({
+      title: "Create User",
+      html: `
+        <input id="swal-name" class="swal2-input" placeholder="Full name (optional)">
+        <input id="swal-email" class="swal2-input" type="email" placeholder="Email">
+        <input id="swal-password" class="swal2-input" type="password" placeholder="Temporary password">
+        <select id="swal-role" class="swal2-select">
+          <option value="manager">Manager</option>
+          <option value="admin">Admin</option>
+          <option value="user">User</option>
+        </select>
+      `,
+      focusConfirm: false,
+      showCancelButton: true,
+      confirmButtonText: "Create",
+      preConfirm: () => {
+        const popup = Swal.getPopup();
+        const name = popup.querySelector("#swal-name")?.value?.trim() || "";
+        const email = popup.querySelector("#swal-email")?.value?.trim();
+        const password = popup.querySelector("#swal-password")?.value || "";
+        const role = popup.querySelector("#swal-role")?.value || "user";
+
+        if (!email || !password) {
+          Swal.showValidationMessage("Email and password are required.");
+          return null;
+        }
+        if (password.length < 8) {
+          Swal.showValidationMessage("Password must be at least 8 characters.");
+          return null;
+        }
+        return { name, email, password, role };
+      },
+    });
+
+    if (!result.isConfirmed || !result.value) {
+      return;
+    }
+
+    try {
+      await createMutation.mutateAsync(result.value);
+      await Swal.fire({
+        title: "User created",
+        text: `${result.value.email} added as ${result.value.role}.`,
+        icon: "success",
+        confirmButtonText: "Done",
+      });
+    } catch (err) {
+      await Swal.fire({
+        title: "Creation failed",
+        text: err?.message || "Unable to create user.",
+        icon: "error",
+        confirmButtonText: "Ok",
+      });
+    }
+  };
 
   const stats = data?.stats || { active: 0, blocked: 0, pending: 0 };
   const items = data?.items || [];
@@ -155,6 +231,12 @@ export default function AdminUsersPage() {
         <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
           <h2 className="font-bold text-lg">All Users</h2>
           <div className="flex flex-wrap items-center gap-3">
+            <button
+              onClick={handleCreateUser}
+              className="px-4 py-2 rounded-full bg-blue-600 text-white text-xs font-semibold shadow-sm"
+            >
+              Create User
+            </button>
             <input
               value={search}
               onChange={(event) => {
@@ -265,3 +347,8 @@ export default function AdminUsersPage() {
     </DashboardLayout>
   );
 }
+
+
+
+
+

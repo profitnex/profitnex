@@ -1,22 +1,14 @@
 "use client";
-import { useQuery } from "@tanstack/react-query";
 import { ArrowDownLeft, BadgeCheck, Wallet, LayoutDashboard, Repeat, LifeBuoy, Bell, Sparkles, ShieldCheck, Timer } from "lucide-react";
 import Sparkline from "@/components/dashboard/Sparkline";
 import { useEffect } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Swal from "sweetalert2";
 import DashboardLayout from "@/components/dashboard/DashboardLayout";
-
-async function fetchUserDashboard() {
-  const res = await fetch("/api/dashboard/user");
-  if (!res.ok) {
-    throw new Error("Failed to load dashboard");
-  }
-  return res.json();
-}
+import { useUserDashboardQuery } from "@/components/dashboard/useUserDashboardQuery";
 
 export default function UserDashboard() {
-  const { data, isLoading, isError, error } = useQuery({ queryKey: ["dashboard", "user"], queryFn: fetchUserDashboard });
+  const { data, isLoading, isError, error } = useUserDashboardQuery();
   const searchParams = useSearchParams();
   const router = useRouter();
 
@@ -144,7 +136,7 @@ export default function UserDashboard() {
                 </div>
                 <div className="grid grid-cols-2 gap-4">
                   <button
-                    onClick={() => router.push("/exchange")}
+                    onClick={() => router.push("/dashboard/exchange")}
                     className="rounded-2xl border border-slate-100 p-4 text-left hover:border-blue-200 hover:shadow-sm transition"
                   >
                     <p className="text-xs text-slate-400">Action</p>
@@ -236,3 +228,5 @@ export default function UserDashboard() {
     </DashboardLayout>
   );
 }
+
+

@@ -33,7 +33,7 @@ const helpOptions = [
     desc: "Facing issues with your transaction or account? Contact our technical experts directly.",
     icon: <LifeBuoy size={28} className="text-green-600" />,
     action: "Open a Ticket",
-    link: "/contact"
+    link: "/dashboard/support"
   }
 ];
 

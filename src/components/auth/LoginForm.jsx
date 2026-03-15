@@ -144,9 +144,17 @@ const LoginForm = () => {
 
         <div className="mt-10 text-center space-y-2">
           <p className="text-gray-500 text-sm">Need access? Contact support to get your account enabled.</p>
-          <Link href="/contact" className="text-blue-600 font-bold hover:underline text-sm">
+          <Link href="/dashboard/support" className="text-blue-600 font-bold hover:underline text-sm">
             {"Contact Support"}
           </Link>
+        </div>
+              <div className="mt-6 text-center">
+          <p className="text-gray-500 text-sm">
+            {"Don't have an account? "}
+            <Link href="/register" className="text-blue-600 font-bold hover:underline">
+              {"Register Here"}
+            </Link>
+          </p>
         </div>
       </motion.div>
     </div>
@@ -154,3 +162,4 @@ const LoginForm = () => {
 };
 
 export default LoginForm;
+

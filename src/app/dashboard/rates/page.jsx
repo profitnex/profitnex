@@ -1,11 +1,14 @@
 "use client";
 import DashboardLayout from "@/components/dashboard/DashboardLayout";
+import { useUserDashboardQuery } from "@/components/dashboard/useUserDashboardQuery";
 import RatesTable from "@/components/rates/RatesTable";
 import RateCalculator from "@/components/rates/RateCalculator";
 import RatesUpdateInfo from "@/components/rates/RatesUpdateInfo";
 import { LayoutDashboard, Repeat, ArrowDownLeft, Wallet, BadgeCheck, LifeBuoy } from "lucide-react";
 
 export default function DashboardRatesPage() {
+  const { data } = useUserDashboardQuery();
+  const displayName = data?.user?.name || "Member";
   const navItems = [
     { label: "Dashboard", href: "/dashboard", icon: LayoutDashboard },
     { label: "New Exchange", href: "/dashboard/exchange", icon: Repeat },
@@ -20,7 +23,7 @@ export default function DashboardRatesPage() {
       role="user"
       title="Live Exchange Rates"
       subtitle="Dashboard"
-      user={{ name: "Mahfuj" }}
+      user={{ name: displayName }}
       navItems={navItems}
       actions={[
         { label: "Start Exchange", href: "/dashboard/exchange", variant: "primary" },
@@ -39,3 +42,4 @@ export default function DashboardRatesPage() {
     </DashboardLayout>
   );
 }
+

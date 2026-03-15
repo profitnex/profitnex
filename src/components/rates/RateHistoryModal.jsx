@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 import { X, RotateCcw } from "lucide-react";
 
 function formatDate(value) {

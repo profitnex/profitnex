@@ -1,10 +1,10 @@
-﻿"use client";
+"use client";
 import { ArrowDownLeft, ArrowUpRight, Star, CheckCircle2, XCircle } from "lucide-react";
 
 const statusStyles = {
-  Completed: { card: "status-completed", text: "text-emerald-600" },
-  Pending: { card: "status-pending", text: "text-amber-500" },
-  Failed: { card: "status-failed", text: "text-rose-500" },
+  Completed: { card: "status-completed", badge: "bg-emerald-50 text-emerald-600" },
+  Pending: { card: "status-pending", badge: "bg-amber-50 text-amber-600" },
+  Failed: { card: "status-failed", badge: "bg-rose-50 text-rose-600" },
 };
 
 export default function TransactionCard({
@@ -15,9 +15,14 @@ export default function TransactionCard({
   onReject,
   actionBusy = false,
 }) {
-  const statusStyle = statusStyles[transaction.status] || { card: "status-pending", text: "text-amber-500" };
+  const statusStyle = statusStyles[transaction.status] || {
+    card: "status-pending",
+    badge: "bg-amber-50 text-amber-600",
+  };
   const showActions = Boolean(onApprove || onReject);
   const canAct = transaction.status === "Pending";
+  const rating = transaction.review?.rating || 0;
+  const tags = transaction.review?.tags || [];
 
   return (
     <div
@@ -33,7 +38,20 @@ export default function TransactionCard({
       </div>
       <div className="text-right">
         <p className="font-bold text-slate-900">{transaction.receive.toLocaleString()} BDT</p>
-        <span className={`text-xs font-semibold ${statusStyle.text}`}>{transaction.status}</span>
+        <span className={`text-xs font-semibold px-2 py-1 rounded-full ${statusStyle.badge}`}>
+          {transaction.status}
+        </span>
+        {rating ? (
+          <div className="flex items-center justify-end gap-1 mt-2">
+            {Array.from({ length: 5 }).map((_, index) => (
+              <Star
+                key={index}
+                size={14}
+                className={index < rating ? "text-amber-500" : "text-slate-200"}
+              />
+            ))}
+          </div>
+        ) : null}
       </div>
       <div className="flex items-center gap-3">
         {showReview ? (
@@ -72,6 +90,15 @@ export default function TransactionCard({
           <Star size={16} />
         </div>
       </div>
+      {tags.length ? (
+        <div className="w-full flex flex-wrap gap-2 text-xs text-slate-500">
+          {tags.map((tag) => (
+            <span key={tag} className="px-2 py-1 rounded-full bg-slate-100 text-slate-600">
+              {tag}
+            </span>
+          ))}
+        </div>
+      ) : null}
     </div>
   );
 }

@@ -1,123 +1,143 @@
 "use client";
 import { motion } from "framer-motion";
-import { ArrowRight, CheckCircle2, Clock, externalLink } from "lucide-react";
+import { ArrowRight, CheckCircle2, Clock } from "lucide-react";
+import { useQuery } from "@tanstack/react-query";
 
-const recentTransactions = [
-  { id: 1, send: "USDT", receive: "bKash", amount: "120.00", date: "2 mins ago", status: "Completed", iconS: "💎", iconR: "BK" },
-  { id: 2, send: "Payeer", receive: "Nagad", amount: "50.00", date: "5 mins ago", status: "Processing", iconS: "🅿️", iconR: "NG" },
-  { id: 3, send: "Binance", receive: "Rocket", amount: "200.00", date: "12 mins ago", status: "Completed", iconS: "BN", iconR: "RK" },
-  { id: 4, send: "Perfect Money", receive: "bKash", amount: "75.00", date: "18 mins ago", status: "Completed", iconS: "PM", iconR: "BK" },
-  { id: 5, send: "USDT", receive: "Nagad", amount: "310.00", date: "25 mins ago", status: "Completed", iconS: "💎", iconR: "NG" },
-];
+function formatRelative(value) {
+  if (!value) return "Just now";
+  const diffMs = Date.now() - new Date(value).getTime();
+  const minutes = Math.max(1, Math.floor(diffMs / 60000));
+  if (minutes < 60) return `${minutes}m ago`;
+  const hours = Math.floor(minutes / 60);
+  if (hours < 24) return `${hours}h ago`;
+  const days = Math.floor(hours / 24);
+  return `${days}d ago`;
+}
 
-const RecentExchanges = () => {
+async function fetchRecent() {
+  const res = await fetch("/api/transactions?limit=5");
+  if (!res.ok) {
+    throw new Error("Failed to load recent exchanges");
+  }
+  return res.json();
+}
+
+export default function RecentExchanges() {
+  const { data } = useQuery({
+    queryKey: ["transactions", "recent"],
+    queryFn: fetchRecent,
+    staleTime: 30 * 1000,
+  });
+
+  const rows = (data?.items || []).map((item) => ({
+    id: item.recordId || item.referenceId,
+    sender: item.from || "Unknown",
+    receiver: item.to || "Unknown",
+    amount: item.amount,
+    status: item.status || "Pending",
+    date: formatRelative(item.createdAt),
+  }));
+
   return (
-    <section className="py-20">
-      <div className="max-w-full mx-auto px-4">
-        
-        {/* Section Header */}
-        <div className="flex flex-col md:flex-row md:items-end justify-between mb-10 gap-4">
+    <section className="py-2">
+      <div className="max-w-full mx-auto">
+        <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-6">
           <div>
-            <div className="flex items-center space-x-2 mb-3">
-              <span className="relative flex h-3 w-3">
+            <div className="flex items-center gap-2 text-blue-600 font-bold text-xs uppercase tracking-[0.25em]">
+              <span className="relative flex h-2 w-2">
                 <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-blue-400 opacity-75"></span>
-                <span className="relative inline-flex rounded-full h-3 w-3 bg-blue-500"></span>
+                <span className="relative inline-flex rounded-full h-2 w-2 bg-blue-600"></span>
               </span>
-              <span className="text-sm font-bold text-blue-600 uppercase tracking-widest">{"Live Activity"}</span>
+              Live Activity
             </div>
-            <h2 className="text-3xl font-extrabold text-gray-900">{"Recent Exchanges"}</h2>
+            <h3 className="text-2xl font-black text-slate-900 mt-2">Recent Exchanges</h3>
+            <p className="text-sm text-slate-500 mt-1">Showing the latest successful transactions</p>
           </div>
-          <p className="text-gray-500 text-sm italic">{"Showing last 5 successful transactions"}</p>
+          <div className="text-xs text-slate-500 flex items-center gap-2">
+            <Clock size={14} className="text-emerald-500" />
+            Updates every 30 seconds
+          </div>
         </div>
 
-        {/* Desktop Table View */}
-        <div className="overflow-hidden rounded-[2.5rem] border border-gray-100 bg-white shadow-xl shadow-gray-50">
+        <div className="overflow-hidden rounded-3xl border border-slate-100 bg-white shadow-sm">
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="bg-gray-50/50 border-b border-gray-100">
-                  <th className="px-8 py-5 text-xs font-bold text-gray-400 uppercase tracking-widest">{"Send"}</th>
-                  <th className="px-8 py-5 text-xs font-bold text-gray-400 uppercase tracking-widest text-center">{"Direction"}</th>
-                  <th className="px-8 py-5 text-xs font-bold text-gray-400 uppercase tracking-widest">{"Receive"}</th>
-                  <th className="px-8 py-5 text-xs font-bold text-gray-400 uppercase tracking-widest">{"Amount"}</th>
-                  <th className="px-8 py-5 text-xs font-bold text-gray-400 uppercase tracking-widest text-right">{"Status"}</th>
+                <tr className="bg-slate-50/80 border-b border-slate-100">
+                  <th className="px-6 py-4 text-xs font-bold text-slate-500 uppercase tracking-widest">Sender</th>
+                  <th className="px-6 py-4 text-xs font-bold text-slate-500 uppercase tracking-widest">Direction</th>
+                  <th className="px-6 py-4 text-xs font-bold text-slate-500 uppercase tracking-widest">Receiver</th>
+                  <th className="px-6 py-4 text-xs font-bold text-slate-500 uppercase tracking-widest">Amount</th>
+                  <th className="px-6 py-4 text-xs font-bold text-slate-500 uppercase tracking-widest text-right">Status</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-gray-50">
-                {recentTransactions.map((tx, index) => (
-                  <motion.tr 
-                    key={tx.id}
-                    initial={{ opacity: 0, x: -10 }}
-                    whileInView={{ opacity: 1, x: 0 }}
-                    transition={{ delay: index * 0.1 }}
-                    className="hover:bg-blue-50/20 transition-colors group"
+              <tbody className="divide-y divide-slate-100">
+                {rows.map((row, index) => (
+                  <motion.tr
+                    key={row.id || index}
+                    initial={{ opacity: 0, y: 10 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    transition={{ delay: index * 0.04 }}
+                    className="hover:bg-slate-50 transition-colors"
                   >
-                    {/* Send Currency */}
-                    <td className="px-8 py-5">
-                      <div className="flex items-center space-x-3">
-                        <div className="w-8 h-8 bg-gray-100 rounded-lg flex items-center justify-center font-bold text-xs text-gray-500">
-                          {tx.iconS}
+                    <td className="px-6 py-4">
+                      <div className="flex items-center gap-3">
+                        <div className="h-8 w-8 rounded-full bg-slate-100 flex items-center justify-center text-xs font-bold text-slate-600">
+                          {row.sender.slice(0, 2).toUpperCase()}
                         </div>
-                        <span className="font-bold text-gray-700">{tx.send}</span>
+                        <div>
+                          <p className="text-sm font-semibold text-slate-900">{row.sender}</p>
+                          <p className="text-xs text-slate-400">{row.date}</p>
+                        </div>
                       </div>
                     </td>
-
-                    {/* Arrow */}
-                    <td className="px-8 py-5 text-center">
-                       <div className="flex justify-center">
-                          <div className="w-8 h-8 rounded-full bg-blue-50 flex items-center justify-center text-blue-600 group-hover:scale-110 transition-transform">
-                             <ArrowRight size={14} />
-                          </div>
-                       </div>
-                    </td>
-
-                    {/* Receive Currency */}
-                    <td className="px-8 py-5">
-                      <div className="flex items-center space-x-3">
-                        <div className="w-8 h-8 bg-gray-100 rounded-lg flex items-center justify-center font-bold text-xs text-gray-500">
-                          {tx.iconR}
-                        </div>
-                        <span className="font-bold text-gray-700">{tx.receive}</span>
+                    <td className="px-6 py-4 text-center">
+                      <div className="inline-flex items-center justify-center h-8 w-8 rounded-full bg-blue-50 text-blue-600">
+                        <ArrowRight size={16} />
                       </div>
                     </td>
-
-                    {/* Amount & Time */}
-                    <td className="px-8 py-5">
-                       <div className="flex flex-col">
-                          <span className="font-black text-gray-900">{`$${tx.amount}`}</span>
-                          <span className="text-[10px] text-gray-400 font-medium uppercase">{tx.date}</span>
-                       </div>
+                    <td className="px-6 py-4">
+                      <div className="flex items-center gap-3">
+                        <div className="h-8 w-8 rounded-full bg-blue-50 flex items-center justify-center text-xs font-bold text-blue-700">
+                          {row.receiver.slice(0, 2).toUpperCase()}
+                        </div>
+                        <span className="text-sm font-semibold text-slate-900">{row.receiver}</span>
+                      </div>
                     </td>
-
-                    {/* Status Badge */}
-                    <td className="px-8 py-5 text-right">
-                       <div className="flex justify-end">
-                          <div className={`flex items-center space-x-1.5 px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-wider ${
-                             tx.status === "Completed" 
-                             ? "bg-green-100 text-green-600" 
-                             : "bg-blue-100 text-blue-600 animate-pulse"
-                          }`}>
-                             {tx.status === "Completed" ? <CheckCircle2 size={12} /> : <Clock size={12} />}
-                             <span>{tx.status}</span>
-                          </div>
-                       </div>
+                    <td className="px-6 py-4">
+                      <div className="flex flex-col">
+                        <span className="text-sm font-semibold text-slate-900">${Number(row.amount || 0).toFixed(2)}</span>
+                        <span className="text-xs text-slate-400">Amount</span>
+                      </div>
+                    </td>
+                    <td className="px-6 py-4 text-right">
+                      <span
+                        className={`inline-flex items-center gap-2 rounded-full px-3 py-1 text-xs font-bold ${
+                          row.status === "Completed"
+                            ? "bg-emerald-50 text-emerald-600"
+                            : row.status === "Failed"
+                              ? "bg-rose-50 text-rose-600"
+                              : "bg-amber-50 text-amber-600"
+                        }`}
+                      >
+                        {row.status === "Completed" ? <CheckCircle2 size={14} /> : <Clock size={14} />}
+                        {row.status}
+                      </span>
                     </td>
                   </motion.tr>
                 ))}
+                {!rows.length ? (
+                  <tr>
+                    <td colSpan={5} className="px-6 py-10 text-center text-sm text-slate-500">
+                      No recent transactions yet.
+                    </td>
+                  </tr>
+                ) : null}
               </tbody>
             </table>
           </div>
         </div>
-
-        {/* Mobile View (Optional Card Style) */}
-        <div className="mt-6 flex items-center justify-center space-x-2 text-xs text-gray-400">
-           <p>{"Transactions are updated in real-time • "} </p>
-           <button className="text-blue-600 font-bold hover:underline">{"View History"}</button>
-        </div>
-
       </div>
     </section>
   );
-};
-
-export default RecentExchanges;
+}

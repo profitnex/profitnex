@@ -14,10 +14,10 @@ const Navbar = () => {
 
   const navLinks = [
     { name: "Home", href: "/" },
-    { name: "Exchange", href: "/exchange" },
-    { name: "Rates", href: "/rates" },
+    { name: "Exchange", href: "/dashboard/exchange" },
+    { name: "Rates", href: "/dashboard/rates" },
     // { name: "Blog", href: "/blog" },
-    { name: "Contact", href: "/contact" },
+    { name: "Contact", href: "/dashboard/support" },
   ];
 
   const activeClass = "bg-blue-600 text-white px-5 py-2 rounded-lg font-medium transition shadow-md";
@@ -144,3 +144,4 @@ const Navbar = () => {
 };
 
 export default Navbar;
+

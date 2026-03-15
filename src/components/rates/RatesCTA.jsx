@@ -31,7 +31,7 @@ const RatesCTA = () => {
               </p>
               
               <div className="flex flex-wrap justify-center lg:justify-start gap-4">
-                <Link href="/exchange">
+                <Link href="/dashboard/exchange">
                   <motion.button
                     whileHover={{ scale: 1.05 }}
                     whileTap={{ scale: 0.95 }}
@@ -41,7 +41,7 @@ const RatesCTA = () => {
                     <ArrowRight size={20} />
                   </motion.button>
                 </Link>
-                <Link href="/contact">
+                <Link href="/dashboard/support">
                   <button className="border-2 border-white/30 text-white px-8 py-4 rounded-2xl font-bold text-lg hover:bg-white/10 transition-all">
                     {"Get Support"}
                   </button>

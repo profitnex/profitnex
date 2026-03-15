@@ -1,5 +1,6 @@
 "use client";
 import DashboardLayout from "@/components/dashboard/DashboardLayout";
+import { useUserDashboardQuery } from "@/components/dashboard/useUserDashboardQuery";
 import ContactHeader from "@/components/contact/ContactHeader";
 import ContactInfo from "@/components/contact/ContactInfo";
 import ContactForm from "@/components/contact/ContactForm";
@@ -7,6 +8,8 @@ import SupportHelp from "@/components/contact/SupportHelp";
 import { LayoutDashboard, Repeat, ArrowDownLeft, Wallet, BadgeCheck, LifeBuoy } from "lucide-react";
 
 export default function DashboardSupportPage() {
+  const { data } = useUserDashboardQuery();
+  const displayName = data?.user?.name || "Member";
   const navItems = [
     { label: "Dashboard", href: "/dashboard", icon: LayoutDashboard },
     { label: "New Exchange", href: "/dashboard/exchange", icon: Repeat },
@@ -21,7 +24,7 @@ export default function DashboardSupportPage() {
       role="user"
       title="Support Center"
       subtitle="Dashboard"
-      user={{ name: "Mahfuj" }}
+      user={{ name: displayName }}
       navItems={navItems}
       actions={[
         { label: "Create Ticket", href: "/dashboard/support", variant: "primary" },
@@ -47,3 +50,4 @@ export default function DashboardSupportPage() {
     </DashboardLayout>
   );
 }
+
