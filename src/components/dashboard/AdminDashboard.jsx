@@ -106,7 +106,7 @@ export default function AdminDashboard() {
       role="admin"
       title="Admin Control Hub"
       subtitle="Admin"
-      user={{ name: "ExonPay" }}
+      user={{ name: "Profitnex" }}
       navItems={navItems}
       actions={[
         { label: "Create Update", href: "/admin/blog", variant: "primary" },

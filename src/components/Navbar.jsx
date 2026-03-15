@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { signOut, useSession } from "next-auth/react";
 import { motion } from "framer-motion"; // এনিমেশনের জন্য ইমপোর্ট
@@ -30,8 +31,15 @@ const Navbar = () => {
           
           {/* Logo */}
           <div className="flex-shrink-0 flex items-center">
-            <Link href="/" className="text-2xl font-bold text-blue-600">
-              Exonpay
+            <Link href="/" className="inline-flex items-center">
+              <Image
+                src="/Profinix05.png"
+                alt="Profitnex"
+                width={280}
+                height={200}
+                className="h-25 w-auto object-contain"
+                priority
+              />
             </Link>
           </div>
 

@@ -1,4 +1,4 @@
-import { NextResponse } from "next/server";
+﻿import { NextResponse } from "next/server";
 import { ObjectId } from "mongodb";
 import { ensureIndexes, withTransaction } from "@/lib/db";
 import { hashPassword } from "@/lib/passwords";
@@ -49,15 +49,37 @@ export async function POST(request) {
       updatedAt: now,
     };
 
-    const result = await withTransaction(async ({ session, db }) => {
-      const existing = await db.collection("users").findOne({ email }, { session });
-      if (existing) {
-        return { conflict: true };
-      }
+    let result;
+    try {
+      result = await withTransaction(async ({ session, db }) => {
+        const existing = await db.collection("users").findOne({ email }, { session });
+        if (existing) {
+          return { conflict: true };
+        }
 
-      await db.collection("users").insertOne(user, { session });
-      return { userId: user._id.toString() };
-    });
+        await db.collection("users").insertOne(user, { session });
+        return { userId: user._id.toString() };
+      });
+    } catch (txError) {
+      // Fallback for MongoDB deployments that do not support transactions (e.g., single-node/M0).
+      const { getDb } = await import("@/lib/db");
+      const db = await getDb();
+      const existing = await db.collection("users").findOne({ email });
+      if (existing) {
+        result = { conflict: true };
+      } else {
+        try {
+          await db.collection("users").insertOne(user);
+          result = { userId: user._id.toString() };
+        } catch (insertError) {
+          if (insertError?.code === 11000) {
+            result = { conflict: true };
+          } else {
+            throw insertError;
+          }
+        }
+      }
+    }
 
     if (result?.conflict) {
       return NextResponse.json({ error: "Email already in use." }, { status: 409 });
@@ -68,3 +90,4 @@ export async function POST(request) {
     return NextResponse.json({ error: "Unable to register." }, { status: 500 });
   }
 }
+
