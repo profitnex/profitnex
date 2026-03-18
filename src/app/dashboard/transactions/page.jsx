@@ -2,15 +2,8 @@
 import { useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useSession } from "next-auth/react";
-import {
-  ArrowDownLeft,
-  LayoutDashboard,
-  Repeat,
-  Wallet,
-  BadgeCheck,
-  LifeBuoy,
-} from "lucide-react";
 import DashboardLayout from "@/components/dashboard/DashboardLayout";
+import { getUserDashboardNavItems } from "@/components/dashboard/userDashboardConfig";
 import TransactionsToolbar from "@/components/transactions/TransactionsToolbar";
 import TransactionsStats from "@/components/transactions/TransactionsStats";
 import TransactionsList from "@/components/transactions/TransactionsList";
@@ -66,6 +59,7 @@ export default function TransactionsPage() {
   const [activeReview, setActiveReview] = useState(null);
   const queryClient = useQueryClient();
   const { data: session } = useSession();
+  const navItems = getUserDashboardNavItems();
 
   const params = useMemo(() => {
     const output = { page: String(page), limit: "10" };
@@ -101,15 +95,6 @@ export default function TransactionsPage() {
 
   const stats = data?.stats || { completed: 0, pending: 0, failed: 0 };
   const meta = data?.meta || { page: 1, totalPages: 1, total: 0 };
-
-  const navItems = [
-    { label: "Dashboard", href: "/dashboard", icon: LayoutDashboard },
-    { label: "New Exchange", href: "/dashboard/exchange", icon: Repeat },
-    { label: "Transactions", href: "/dashboard/transactions", icon: ArrowDownLeft },
-    { label: "Reserved", href: "/dashboard/wallet", icon: Wallet },
-    { label: "Profile", href: "/dashboard/profile", icon: BadgeCheck },
-    { label: "Support", href: "/dashboard/support", icon: LifeBuoy },
-  ];
 
   const handleStatusChange = (value) => {
     setStatus(value);
@@ -165,7 +150,7 @@ export default function TransactionsPage() {
     <DashboardLayout
       role="user"
       title="Transactions"
-      subtitle="Dashboard"
+      subtitle="History & Reviews"
       user={{ name: session?.user?.name || "Member" }}
       navItems={navItems}
     >
@@ -190,18 +175,12 @@ export default function TransactionsPage() {
             {error?.message || "Unable to load transactions."}
           </div>
         ) : null}
-        <div className="flex items-center justify-between mb-4">
-          <h2 className="font-bold text-lg">Recent Transactions</h2>
-          <span className="text-sm font-semibold text-slate-500">
-            {(meta.total ?? items.length)} total
-          </span>
+        <div className="mb-4 flex items-center justify-between">
+          <h2 className="text-lg font-bold">Recent Transactions</h2>
+          <span className="text-sm font-semibold text-slate-500">{meta.total ?? items.length} total</span>
         </div>
         <TransactionsList isLoading={isLoading} items={items} onReview={setActiveReview} />
-        <TransactionsPagination
-          page={meta.page}
-          totalPages={meta.totalPages}
-          onPageChange={setPage}
-        />
+        <TransactionsPagination page={meta.page} totalPages={meta.totalPages} onPageChange={setPage} />
       </div>
 
       <TransactionReviewModal

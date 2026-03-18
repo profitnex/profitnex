@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { LogOut, Menu, X } from "lucide-react";
+import { Bell, LogOut, Menu, ShieldCheck, X } from "lucide-react";
 import { signOut } from "next-auth/react";
 import { useState } from "react";
 import Sparkline from "@/components/dashboard/Sparkline";
@@ -18,205 +18,151 @@ export default function DashboardLayout({
 }) {
   const pathname = usePathname();
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
-  const displayName = user?.name || "ExonPay";
+  const displayName = user?.name || "iCash.one";
   const displayRole = role.charAt(0).toUpperCase() + role.slice(1);
-  const dashboardTitle = title || `${displayRole} Dashboard`;
 
   const defaultCards = [
-    {
-      label: "Trust Score",
-      value: "98.7%",
-      note: "Based on compliance + SLA",
-      trend: [72, 76, 78, 82, 85, 90, 98],
-      accent: "from-emerald-500 to-emerald-300",
-    },
-    {
-      label: "Avg. Settlement",
-      value: "7m",
-      note: "International payouts",
-      trend: [18, 14, 12, 9, 8, 7, 7],
-      accent: "from-blue-500 to-blue-300",
-    },
-    {
-      label: "Risk Alerts",
-      value: "Low",
-      note: "No flags in 24h",
-      trend: [22, 18, 14, 12, 9, 7, 6],
-      accent: "from-amber-500 to-amber-300",
-    },
+    { label: "Trust Score", value: "98.7%", note: "Compliance", trend: [72, 76, 78, 82, 85, 90, 98], accent: "from-slate-700 to-slate-500" },
+    { label: "Settlement", value: "7m", note: "Average", trend: [18, 14, 12, 9, 8, 7, 7], accent: "from-slate-700 to-slate-500" },
+    { label: "Risk", value: "Low", note: "24h", trend: [22, 18, 14, 12, 9, 7, 6], accent: "from-slate-700 to-slate-500" },
   ];
 
   const cardsToRender = statusCards?.length ? statusCards : defaultCards;
 
-  return (
-    <div className="min-h-screen bg-[#f2f5fb]">
-      <div className="relative overflow-hidden">
-        <div className="absolute -top-24 -right-20 h-72 w-72 rounded-full bg-blue-200/50 blur-3xl"></div>
-        <div className="absolute top-40 -left-24 h-80 w-80 rounded-full bg-indigo-200/40 blur-3xl"></div>
-        <div className="absolute inset-x-0 top-0 h-64 bg-gradient-to-b from-slate-900/10 to-transparent"></div>
+  const renderSidebar = (mobile = false) => (
+    <aside className={`${mobile ? "relative h-full w-[86%] max-w-sm rounded-r-[2rem]" : "sticky top-6 min-h-[calc(100vh-3rem)] rounded-[2rem]"} glass-panel flex flex-col overflow-hidden p-0 text-slate-900`}>
+      <div className="border-b border-slate-200/80 px-6 py-6">
+        <div className="flex items-center justify-between gap-3">
+          <div>
+            <p className="text-2xl font-black tracking-tight text-slate-950">icash.one</p>
+            <p className="mt-1 text-[10px] font-semibold uppercase tracking-[0.24em] text-blue-700">Verified Panel</p>
+          </div>
+          {mobile ? (
+            <button onClick={() => setIsSidebarOpen(false)} className="flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200 bg-white/80 text-slate-700">
+              <X size={18} />
+            </button>
+          ) : null}
+        </div>
       </div>
 
-      <div className="max-w-7xl mx-auto px-6 py-10">
-        <div className="flex items-center justify-between lg:hidden mb-6">
-          <div>
-            <p className="text-xs uppercase tracking-[0.2em] text-slate-400">{displayRole}</p>
-            <p className="text-lg font-black text-slate-900">{dashboardTitle}</p>
+      <div className="px-6 pt-5">
+        <div className="rounded-[1.35rem] border border-slate-200/80 bg-[linear-gradient(135deg,rgba(15,23,42,0.98),rgba(30,41,59,0.92))] p-4 text-white shadow-[0_14px_30px_rgba(15,23,42,0.18)]">
+          <div className="flex items-start justify-between gap-3">
+            <div>
+              <p className="text-[11px] uppercase tracking-[0.24em] text-slate-300">{displayRole} Portal</p>
+              <p className="mt-2 text-base font-bold text-white">{displayName}</p>
+              <p className="mt-1 text-xs text-slate-300">Secure exchange and payout access</p>
+            </div>
+            <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-white/10 text-white">
+              <ShieldCheck size={18} />
+            </span>
           </div>
-          <button
-            onClick={() => setIsSidebarOpen(true)}
-            className="h-11 w-11 rounded-2xl bg-white shadow-sm border border-slate-200 flex items-center justify-center"
-          >
+        </div>
+      </div>
+
+      <nav className="mt-6 flex-1 space-y-1.5 px-4 pb-4 text-sm font-semibold">
+        {navItems.map((item) => {
+          const isRootDashboard = item.href === "/dashboard" && pathname === "/dashboard";
+          const isActive = isRootDashboard || (item.href !== "/dashboard" && pathname?.startsWith(item.href));
+          return (
+            <Link
+              key={item.href}
+              href={item.href}
+              onClick={() => setIsSidebarOpen(false)}
+              className={`relative flex items-center gap-3 rounded-2xl px-4 py-3 transition ${isActive ? "bg-rose-50 text-rose-600 shadow-[inset_0_0_0_1px_rgba(244,63,94,0.12)]" : "text-slate-500 hover:bg-white/80 hover:text-slate-900"}`}
+            >
+              {isActive ? <span className="absolute left-0 top-2 bottom-2 w-1 rounded-full bg-rose-500" /> : null}
+              <span className={`flex h-9 w-9 items-center justify-center rounded-xl ${isActive ? "bg-white text-rose-600 shadow-sm" : "bg-slate-100 text-slate-500"}`}>
+                {item.icon ? <item.icon size={17} /> : null}
+              </span>
+              <span>{item.label}</span>
+            </Link>
+          );
+        })}
+      </nav>
+
+      <div className="border-t border-slate-200/80 p-4">
+        <button
+          onClick={() => signOut({ callbackUrl: "/login" })}
+          className="flex w-full items-center gap-2 rounded-2xl border border-slate-200 bg-white/90 px-4 py-3 font-semibold text-slate-700 transition hover:bg-white"
+        >
+          <LogOut size={16} /> Logout
+        </button>
+      </div>
+    </aside>
+  );
+
+  return (
+    <div className="premium-shell min-h-screen text-slate-900">
+      <div className="relative mx-auto max-w-[1480px] px-4 py-6 md:px-6 lg:px-8 lg:py-8">
+        <div className="mb-5 flex items-center justify-between lg:hidden">
+          <div>
+            {subtitle ? <p className="text-[11px] uppercase tracking-[0.24em] text-slate-500">{subtitle}</p> : null}
+            {title ? <h1 className="text-2xl font-black tracking-tight text-slate-900">{title}</h1> : null}
+          </div>
+          <button onClick={() => setIsSidebarOpen(true)} className="glass-panel flex h-11 w-11 items-center justify-center rounded-2xl">
             <Menu size={20} />
           </button>
         </div>
 
         {isSidebarOpen ? (
           <div className="fixed inset-0 z-50 lg:hidden">
-            <div
-              className="absolute inset-0 bg-slate-900/40 backdrop-blur-sm"
-              onClick={() => setIsSidebarOpen(false)}
-            ></div>
-            <aside className="relative h-full w-[82%] max-w-sm bg-gradient-to-b from-slate-950 via-slate-900 to-slate-900 text-white p-6 shadow-2xl border-r border-white/10">
-              <div className="flex items-center justify-between mb-6">
-                <div>
-                  <p className="text-xs uppercase tracking-[0.2em] text-white/60">{displayRole} Portal</p>
-                  <p className="font-bold text-lg">{displayName}</p>
-                </div>
-                <button
-                  onClick={() => setIsSidebarOpen(false)}
-                  className="h-10 w-10 rounded-xl bg-white/10 flex items-center justify-center"
-                >
-                  <X size={18} />
-                </button>
-              </div>
-              <div className="bg-white/5 rounded-2xl p-4 border border-white/10">
-                <p className="text-xs text-white/60">Status</p>
-                <p className="text-sm font-semibold">Verified - Secure Access</p>
-                <p className="text-xs text-white/60 mt-2">Last sign-in: 2 minutes ago</p>
-              </div>
-              <nav className="space-y-2 text-sm font-semibold mt-6">
-                {navItems.map((item) => {
-                  const isActive = pathname === item.href || pathname?.startsWith(item.href);
-                  return (
-                    <Link
-                      key={item.href}
-                      href={item.href}
-                      onClick={() => setIsSidebarOpen(false)}
-                      className={`w-full flex items-center justify-between px-4 py-3 rounded-2xl transition border ${
-                        isActive ? "bg-white/10 border-white/20" : "border-transparent hover:bg-white/10"
-                      }`}
-                    >
-                      <span className="flex items-center gap-2">
-                        {item.icon ? <item.icon size={16} /> : null}
-                        {item.label}
-                      </span>
-                    </Link>
-                  );
-                })}
-              </nav>
-              <button
-                onClick={() => signOut({ callbackUrl: "/login" })}
-                className="w-full mt-6 flex items-center justify-between px-4 py-3 rounded-2xl bg-white/10 hover:bg-white/20 transition font-semibold"
-              >
-                <span className="flex items-center gap-2">
-                  <LogOut size={16} /> Logout
-                </span>
-              </button>
-            </aside>
+            <div className="absolute inset-0 bg-slate-950/35 backdrop-blur-[2px]" onClick={() => setIsSidebarOpen(false)} />
+            {renderSidebar(true)}
           </div>
         ) : null}
 
-        <div className="grid grid-cols-1 lg:grid-cols-[300px_1fr] gap-8">
-          <aside className="hidden lg:flex flex-col bg-gradient-to-b from-slate-950 via-slate-900 to-slate-900 text-white rounded-[2.5rem] p-6 shadow-2xl min-h-[calc(100vh-5rem)] border border-white/10 sticky top-6">
-            <div className="flex items-center gap-3">
-              <div className="h-12 w-12 rounded-2xl bg-white/10 flex items-center justify-center font-black">
-                {displayName.slice(0, 1)}
-              </div>
-              <div>
-                <p className="text-xs text-white/60 uppercase tracking-[0.2em]">{displayRole} Portal</p>
-                <p className="font-bold text-lg">{displayName}</p>
-              </div>
-            </div>
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-[300px_1fr] xl:grid-cols-[320px_1fr]">
+          <div className="hidden lg:block">{renderSidebar()}</div>
 
-            <div className="bg-white/5 rounded-2xl p-4 border border-white/10 mt-8">
-              <p className="text-xs text-white/60">Status</p>
-              <p className="text-sm font-semibold">Verified - Secure Access</p>
-              <p className="text-xs text-white/60 mt-2">Last sign-in: 2 minutes ago</p>
-            </div>
-
-            <nav className="space-y-2 text-sm font-semibold mt-6 flex-1">
-              {navItems.map((item) => {
-                const isActive = pathname === item.href || pathname?.startsWith(item.href);
-                return (
-                  <Link
-                    key={item.href}
-                    href={item.href}
-                    className={`w-full flex items-center justify-between px-4 py-3 rounded-2xl transition border ${
-                      isActive
-                        ? "bg-white/10 border-white/20 shadow-[0_10px_30px_rgba(0,0,0,0.2)]"
-                        : "border-transparent hover:bg-white/10"
-                    }`}
-                  >
-                    <span className="flex items-center gap-2">
-                      {item.icon ? <item.icon size={16} /> : null}
-                      {item.label}
-                    </span>
-                  </Link>
-                );
-              })}
-            </nav>
-
-            <button
-              onClick={() => signOut({ callbackUrl: "/login" })}
-              className="w-full mt-6 flex items-center justify-between px-4 py-3 rounded-2xl bg-white/10 hover:bg-white/20 transition font-semibold"
-            >
-              <span className="flex items-center gap-2">
-                <LogOut size={16} /> Logout
-              </span>
-            </button>
-          </aside>
-
-          <section className="space-y-8">
-            <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-              <div>
-                {subtitle ? <p className="text-xs uppercase tracking-[0.28em] text-slate-400">{subtitle}</p> : null}
-                {title ? <h1 className="text-4xl md:text-5xl font-black text-slate-900 tracking-tight">{title}</h1> : null}
-                <p className="text-sm text-slate-500 mt-3">Premium-grade exchange operations with full control.</p>
-              </div>
-              {actions?.length ? (
-                <div className="flex flex-wrap gap-3">
-                  {actions.map((action) => (
-                    <Link
-                      key={action.label}
-                      href={action.href}
-                      className={
-                        action.variant === "primary"
-                          ? "px-5 py-2.5 rounded-full bg-slate-900 text-white text-sm font-semibold shadow-md"
-                          : "px-5 py-2.5 rounded-full border border-slate-200 bg-white text-slate-700 text-sm font-semibold"
-                      }
-                    >
-                      {action.label}
-                    </Link>
-                  ))}
+          <section className="space-y-6 lg:space-y-7">
+            <div className="glass-panel rounded-[1.85rem] p-5 md:p-6">
+              <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+                <div>
+                  {subtitle ? <p className="text-[11px] font-semibold uppercase tracking-[0.28em] text-slate-500">{subtitle}</p> : null}
+                  {title ? <h1 className="mt-2 text-3xl font-black tracking-tight text-slate-950 md:text-4xl">{title}</h1> : null}
+                  <p className="mt-3 max-w-3xl text-sm text-slate-500">Trusted Bangladesh exchange dashboard with reserve visibility, live rates, and fast payout handling.</p>
                 </div>
-              ) : null}
+                <div className="flex flex-wrap items-center gap-3">
+                  <div className="hidden items-center gap-2 rounded-full border border-slate-200 bg-white/80 px-4 py-2 text-sm font-semibold text-slate-700 md:inline-flex">
+                    <Bell size={15} className="text-blue-600" /> Live operations
+                  </div>
+                  {actions?.length ? (
+                    <div className="flex flex-wrap gap-3">
+                      {actions.map((action) => (
+                        <Link
+                          key={action.label}
+                          href={action.href}
+                          className={
+                            action.variant === "primary"
+                              ? "rounded-full bg-[linear-gradient(90deg,#dc2626,#ef4444)] px-5 py-2.5 text-sm font-semibold text-white shadow-[0_14px_28px_rgba(220,38,38,0.18)]"
+                              : "rounded-full border border-slate-200 bg-white/90 px-5 py-2.5 text-sm font-semibold text-slate-700"
+                          }
+                        >
+                          {action.label}
+                        </Link>
+                      ))}
+                    </div>
+                  ) : null}
+                </div>
+              </div>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 fade-up">
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-5 fade-up">
               {cardsToRender.map((item) => (
-                <div key={item.label} className="bg-white rounded-3xl p-5 shadow-sm border border-slate-100 premium-card">
-                  <div className="flex items-start justify-between">
+                <div key={item.label} className="premium-card rounded-[1.5rem] p-5">
+                  <div className="flex items-start justify-between gap-3">
                     <div>
-                      <div className="flex items-center gap-2 text-xs uppercase tracking-[0.2em] text-slate-400">
+                      <div className="flex items-center gap-2 text-[11px] uppercase tracking-[0.22em] text-slate-400">
                         {item.icon ? (
-                          <span className={`h-8 w-8 rounded-2xl bg-gradient-to-br ${item.accent || "from-slate-500 to-slate-300"} text-white flex items-center justify-center`}>
+                          <span className={`flex h-8 w-8 items-center justify-center rounded-2xl bg-gradient-to-br ${item.accent || "from-slate-700 to-slate-500"} text-white shadow-sm`}>
                             <item.icon size={14} />
                           </span>
                         ) : null}
                         <span>{item.label}</span>
                       </div>
-                      <p className="text-2xl font-black text-slate-900 mt-2">{item.value}</p>
-                      {item.note ? <p className="text-xs text-slate-500 mt-2">{item.note}</p> : null}
+                      <p className="mt-3 text-2xl font-black text-slate-900">{item.value}</p>
+                      {item.note ? <p className="mt-2 text-xs text-slate-500">{item.note}</p> : null}
                     </div>
                     {item.trend ? <Sparkline data={item.trend} /> : null}
                   </div>

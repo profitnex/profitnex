@@ -1,9 +1,31 @@
-"use client";
+﻿"use client";
 import { useQuery } from "@tanstack/react-query";
 import Link from "next/link";
 import {
-  Users, Wallet, TrendingUp, Settings, ScrollText, Home, BadgePercent, Newspaper, ArrowUpRight, Activity, ShieldCheck, Clock, MessageSquare } from "lucide-react";
+  Users,
+  Wallet,
+  TrendingUp,
+  Settings,
+  ScrollText,
+  Home,
+  BadgePercent,
+  Newspaper,
+  ArrowUpRight,
+  Activity,
+  ShieldCheck,
+  Clock,
+  MessageSquare,
+  BarChart3,
+  PieChart,
+  Layers3,
+  LayoutDashboard,
+  FileClock,
+  CircleDollarSign,
+  MonitorCog,
+} from "lucide-react";
 import DashboardLayout from "@/components/dashboard/DashboardLayout";
+import GatewayRatesTable from "@/components/exchange/GatewayRatesTable";
+import ReserveMethodsTable from "@/components/exchange/ReserveMethodsTable";
 
 async function fetchAdminDashboard() {
   const res = await fetch("/api/dashboard/admin");
@@ -11,6 +33,41 @@ async function fetchAdminDashboard() {
     throw new Error("Failed to load dashboard");
   }
   return res.json();
+}
+
+function SectionCard({ title, description, actions }) {
+  return (
+    <div className="rounded-[1.75rem] border border-slate-200 bg-white p-6 shadow-sm premium-card">
+      <div className="flex items-start justify-between gap-4">
+        <div>
+          <h3 className="text-lg font-bold text-slate-900">{title}</h3>
+          <p className="mt-1 text-sm text-slate-500">{description}</p>
+        </div>
+      </div>
+      <div className="mt-5 grid gap-3 md:grid-cols-2 xl:grid-cols-3">
+        {actions.map((action) => (
+          <Link
+            key={action.href + action.label}
+            href={action.href}
+            className="group rounded-2xl border border-slate-200 bg-slate-50 px-4 py-4 transition hover:border-blue-200 hover:bg-white hover:shadow-sm"
+          >
+            <div className="flex items-center justify-between gap-3">
+              <div className="flex items-center gap-3">
+                <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-white text-slate-700 shadow-sm">
+                  <action.icon size={18} />
+                </div>
+                <div>
+                  <p className="text-sm font-semibold text-slate-900">{action.label}</p>
+                  <p className="text-xs text-slate-500">{action.note}</p>
+                </div>
+              </div>
+              <ArrowUpRight size={16} className="text-slate-400 transition group-hover:text-blue-600" />
+            </div>
+          </Link>
+        ))}
+      </div>
+    </div>
+  );
 }
 
 export default function AdminDashboard() {
@@ -22,8 +79,8 @@ export default function AdminDashboard() {
   if (isLoading) {
     return (
       <div className="p-10">
-        <div className="h-8 w-48 bg-gray-100 rounded animate-pulse mb-4"></div>
-        <div className="h-32 bg-gray-100 rounded-2xl animate-pulse"></div>
+        <div className="mb-4 h-8 w-48 animate-pulse rounded bg-gray-100"></div>
+        <div className="h-32 animate-pulse rounded-2xl bg-gray-100"></div>
       </div>
     );
   }
@@ -44,51 +101,75 @@ export default function AdminDashboard() {
   const users = data?.users || [];
   const controlCards = data?.controlCards || [];
   const queue = data?.queue || [];
+  const reserveMethods = data?.reserveMethods || [];
+  const gatewayRates = data?.gatewayRates || [];
+  const orderStats = data?.orderStats || { all: 0, pending: 0, completed: 0, failed: 0, betting: 0, crypto: 0 };
+  const userStats = data?.userStats || { active: 0, blocked: 0, pending: 0 };
+  const settingsSummary = data?.settingsSummary || { reserveTotal: 0, paymentMethods: 0, gateways: 0, supportLinks: 0 };
+  const maxDaily = Math.max(...dailyTransactions.map((item) => item.value), 1);
 
   const navItems = [
     { label: "Dashboard", href: "/admin", icon: TrendingUp },
     { label: "Users", href: "/admin/users", icon: Users },
     { label: "Transactions", href: "/admin/transactions", icon: Wallet },
+    { label: "Reserve", href: "/admin/reserve", icon: FileClock },
     { label: "Exchange Rates", href: "/admin/rates", icon: Settings },
     { label: "Reviews", href: "/admin/reviews", icon: MessageSquare },
     { label: "Bonus", href: "/admin/bonus", icon: BadgePercent },
-    { label: "Blog Posts", href: "/admin/blog", icon: Newspaper },
+    { label: "Offers", href: "/admin/blog", icon: Newspaper },
     { label: "Homepage", href: "/admin/homepage", icon: Home },
   ];
 
   const summaryCards = [
+    { label: "Total Users", value: stats.totalUsers.toLocaleString(), icon: Users, accent: "from-emerald-500/10 to-emerald-500/30" },
+    { label: "Transactions", value: stats.totalTransactions.toLocaleString(), icon: Activity, accent: "from-blue-500/10 to-blue-500/30" },
+    { label: "Profit", value: `$${stats.profit.toLocaleString()}`, icon: CircleDollarSign, accent: "from-amber-500/10 to-amber-500/30" },
+    { label: "Pending", value: stats.pending.toLocaleString(), icon: Clock, accent: "from-rose-500/10 to-rose-500/30" },
+  ];
+
+  const managementSections = [
     {
-      label: "Total Users",
-      value: stats.totalUsers.toLocaleString(),
-      icon: Users,
-      accent: "from-emerald-500/10 to-emerald-500/30",
+      title: "Core Management",
+      description: "Main operational areas for daily admin work.",
+      actions: [
+        { label: "Users", href: "/admin/users", note: `${userStats.active} active users`, icon: Users },
+        { label: "Transactions", href: "/admin/transactions", note: `${orderStats.pending} pending approvals`, icon: Wallet },
+        { label: "Reviews", href: "/admin/reviews", note: "Public feedback moderation", icon: MessageSquare },
+      ],
     },
     {
-      label: "Transactions",
-      value: stats.totalTransactions.toLocaleString(),
-      icon: Activity,
-      accent: "from-blue-500/10 to-blue-500/30",
+      title: "Exchange Control",
+      description: "Everything related to rates, reserve, and live exchange boards.",
+      actions: [
+        { label: "Reserve", href: "/admin/reserve", note: `${reserveMethods.length} reserve rows`, icon: FileClock },
+        { label: "Rate", href: "/admin/rates", note: `${gatewayRates.length} gateway rows`, icon: TrendingUp },
+        { label: "Homepage Data", href: "/admin/homepage", note: `${settingsSummary.paymentMethods} methods`, icon: MonitorCog },
+      ],
     },
     {
-      label: "Profit",
-      value: `$${stats.profit.toLocaleString()}`,
-      icon: TrendingUp,
-      accent: "from-amber-500/10 to-amber-500/30",
-    },
-    {
-      label: "Pending",
-      value: stats.pending.toLocaleString(),
-      icon: Clock,
-      accent: "from-rose-500/10 to-rose-500/30",
+      title: "Content And Offers",
+      description: "Manage promotional content and customer-facing sections.",
+      actions: [
+        { label: "Offers", href: "/admin/blog", note: `${controlCards.find((item) => item.id === "offers")?.value || 0} offers`, icon: Newspaper },
+        { label: "Bonus", href: "/admin/bonus", note: "Reward and bonus area", icon: BadgePercent },
+        { label: "Homepage", href: "/admin/homepage", note: `${settingsSummary.supportLinks} support links`, icon: LayoutDashboard },
+      ],
     },
   ];
 
-  const quickActions = [
-    { label: "Manage Users", href: "/admin/users", desc: "Role & status control" },
-    { label: "Approve Transactions", href: "/admin/transactions", desc: "Review queue" },
-    { label: "Update Rates", href: "/admin/rates", desc: "Live pricing" },
-    { label: "Approve Reviews", href: "/admin/reviews", desc: "Moderate feedback" },
-    { label: "Edit Homepage", href: "/admin/homepage", desc: "Marketing content" },
+  const orderCards = [
+    { label: "All Orders", value: orderStats.all },
+    { label: "Pending", value: orderStats.pending },
+    { label: "Done", value: orderStats.completed },
+    { label: "Failed", value: orderStats.failed },
+    { label: "Betting", value: orderStats.betting },
+    { label: "Crypto", value: orderStats.crypto },
+  ];
+
+  const userCards = [
+    { label: "Active User", value: userStats.active },
+    { label: "Blocked User", value: userStats.blocked },
+    { label: "Pending User", value: userStats.pending },
   ];
 
   return (
@@ -99,19 +180,19 @@ export default function AdminDashboard() {
       user={{ name: "Profitnex" }}
       navItems={navItems}
       actions={[
-        { label: "Create Update", href: "/admin/blog", variant: "primary" },
-        { label: "Export Report", href: "/admin/transactions" },
+        { label: "Reserve", href: "/admin/reserve", variant: "primary" },
+        { label: "Rate", href: "/admin/rates" },
       ]}
     >
-      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4 fade-up">
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-4 fade-up">
         {summaryCards.map((card) => (
-          <div key={card.label} className="bg-white rounded-2xl p-5 border border-slate-100 shadow-sm">
+          <div key={card.label} className="rounded-2xl border border-slate-100 bg-white p-5 shadow-sm premium-card">
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm text-slate-500">{card.label}</p>
-                <p className="text-2xl font-semibold text-slate-900 mt-1">{card.value}</p>
+                <p className="mt-1 text-2xl font-semibold text-slate-900">{card.value}</p>
               </div>
-              <div className={`h-12 w-12 rounded-2xl bg-gradient-to-br ${card.accent} flex items-center justify-center`}>
+              <div className={`flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br ${card.accent}`}>
                 <card.icon size={20} className="text-slate-900" />
               </div>
             </div>
@@ -119,77 +200,35 @@ export default function AdminDashboard() {
         ))}
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-[2fr_1fr] gap-6 fade-up">
-        <div className="bg-white rounded-2xl p-6 border border-slate-100 shadow-sm">
-          <div className="flex items-center justify-between mb-4">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1.4fr_1fr] fade-up">
+        <div className="rounded-2xl border border-slate-100 bg-white p-6 shadow-sm premium-card">
+          <div className="mb-4 flex items-center justify-between">
             <div>
-              <h3 className="font-semibold text-lg text-slate-900">Daily Transactions</h3>
+              <h3 className="text-lg font-semibold text-slate-900">Daily Transactions Graph</h3>
               <p className="text-xs text-slate-500">Last 7 days activity</p>
             </div>
-            <Link href="/admin/transactions" className="text-xs font-semibold text-blue-600 inline-flex items-center gap-1">
-              View all <ArrowUpRight size={14} />
-            </Link>
+            <BarChart3 size={18} className="text-slate-400" />
           </div>
-          <div className="grid grid-cols-7 gap-3 items-end h-32">
-            {(dailyTransactions.length ? dailyTransactions : [12, 18, 20, 24, 16, 22, 26]).map((value, index) => (
-              <div key={index} className="bg-slate-100 rounded-xl flex items-end justify-center">
-                <div
-                  className="w-full bg-slate-900 rounded-xl"
-                  style={{ height: `${Math.max(value / 3, 20)}px` }}
-                ></div>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        <div className="bg-white rounded-2xl p-6 border border-slate-100 shadow-sm">
-          <div className="flex items-center justify-between mb-4">
-            <h3 className="font-semibold text-lg text-slate-900">Quick Actions</h3>
-            <ShieldCheck size={18} className="text-slate-400" />
-          </div>
-          <div className="space-y-3">
-            {quickActions.map((item) => (
-              <Link
-                key={item.href}
-                href={item.href}
-                className="flex items-center justify-between rounded-2xl border border-slate-100 p-4 hover:border-blue-200 hover:shadow-sm transition"
-              >
-                <div>
-                  <p className="text-sm font-semibold text-slate-900">{item.label}</p>
-                  <p className="text-xs text-slate-500">{item.desc}</p>
+          <div className="grid h-40 grid-cols-7 items-end gap-3">
+            {dailyTransactions.map((item) => (
+              <div key={item.label} className="flex h-full flex-col items-center justify-end gap-2">
+                <div className="flex w-full items-end rounded-xl bg-slate-100 px-1">
+                  <div className="w-full rounded-xl bg-slate-900" style={{ height: `${Math.max((item.value / maxDaily) * 120, 18)}px` }}></div>
                 </div>
-                <ArrowUpRight size={16} className="text-slate-400" />
-              </Link>
-            ))}
-          </div>
-        </div>
-      </div>
-
-      <div className="grid grid-cols-1 lg:grid-cols-[1.6fr_1fr] gap-6 fade-up">
-        <div className="bg-white rounded-2xl p-6 border border-slate-100 shadow-sm">
-          <div className="flex items-center justify-between mb-4">
-            <h3 className="font-semibold text-lg text-slate-900">System Controls</h3>
-            <Settings size={18} className="text-slate-400" />
-          </div>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            {controlCards.map((card) => (
-              <div key={card.id} className="rounded-2xl border border-slate-100 p-4">
-                <p className="text-xs text-slate-500">{card.label}</p>
-                <p className="text-lg font-semibold text-slate-900 mt-1">{card.value}</p>
-                <p className="text-xs text-slate-500 mt-2">{card.detail}</p>
+                <span className="text-[11px] font-semibold text-slate-500">{item.label}</span>
               </div>
             ))}
           </div>
         </div>
 
-        <div className="bg-white rounded-2xl p-6 border border-slate-100 shadow-sm">
-          <div className="flex items-center justify-between mb-4">
-            <h3 className="font-semibold text-lg text-slate-900">Review Queue</h3>
+        <div className="rounded-2xl border border-slate-100 bg-white p-6 shadow-sm premium-card">
+          <div className="mb-4 flex items-center justify-between">
+            <h3 className="text-lg font-semibold text-slate-900">Review Queue</h3>
             <ScrollText size={18} className="text-slate-400" />
           </div>
           <div className="space-y-3">
             {queue.map((item) => (
-              <div key={item.id} className="flex items-center justify-between p-4 border border-slate-100 rounded-2xl">
+              <div key={item.id} className="flex items-center justify-between rounded-2xl border border-slate-100 p-4">
                 <div>
                   <p className="font-semibold text-slate-900">{item.title}</p>
                   <p className="text-xs text-slate-500">{item.meta}</p>
@@ -199,65 +238,150 @@ export default function AdminDashboard() {
                 </Link>
               </div>
             ))}
-            {!queue.length ? (
-              <div className="rounded-2xl border border-dashed border-slate-200 p-6 text-sm text-slate-500">
-                No items in queue.
-              </div>
-            ) : null}
+            {!queue.length ? <div className="rounded-2xl border border-dashed border-slate-200 p-6 text-sm text-slate-500">No items in queue.</div> : null}
           </div>
         </div>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-[1.3fr_1fr] gap-6 fade-up">
-        <div className="bg-white rounded-2xl p-6 border border-slate-100 shadow-sm">
-          <h3 className="font-semibold text-lg text-slate-900 mb-4">Live Rates</h3>
-          <div className="space-y-3">
-            {rates.map((rate) => (
-              <div key={rate.id} className="flex items-center justify-between p-3 border border-slate-100 rounded-2xl">
-                <div>
-                  <p className="text-sm font-semibold text-slate-900">{rate.pair}</p>
-                  <p className="text-xs text-slate-500">Rate {rate.rate}</p>
-                </div>
-                <Link href="/admin/rates" className="text-xs font-semibold text-blue-600">
-                  Edit
-                </Link>
-              </div>
-            ))}
-            {!rates.length ? (
-              <div className="rounded-2xl border border-dashed border-slate-200 p-6 text-sm text-slate-500">
-                No rates configured yet.
-              </div>
-            ) : null}
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2 fade-up">
+        <div className="rounded-[1.75rem] border border-blue-100 bg-white p-6 shadow-sm premium-card">
+          <div className="flex items-start justify-between gap-4">
+            <div>
+              <p className="text-xs font-bold uppercase tracking-[0.22em] text-blue-600">Direct Control</p>
+              <h3 className="mt-2 text-xl font-bold text-slate-900">Reserve Section</h3>
+              <p className="mt-2 text-sm text-slate-500">Manage reserve rows shown on admin dashboard, user dashboard, and homepage.</p>
+            </div>
+            <FileClock size={20} className="text-blue-600" />
+          </div>
+          <div className="mt-5 flex flex-wrap gap-3">
+            <Link href="/admin/reserve" className="inline-flex items-center gap-2 rounded-full bg-blue-600 px-5 py-3 text-sm font-semibold text-white">
+              <FileClock size={16} /> Open Reserve
+            </Link>
+            <span className="inline-flex items-center rounded-full bg-slate-100 px-4 py-3 text-sm font-medium text-slate-700">{reserveMethods.length} reserve rows</span>
           </div>
         </div>
 
-        <div className="bg-white rounded-2xl p-6 border border-slate-100 shadow-sm">
-          <h3 className="font-semibold text-lg text-slate-900 mb-4">Recent Users</h3>
+        <div className="rounded-[1.75rem] border border-slate-200 bg-white p-6 shadow-sm premium-card">
+          <div className="flex items-start justify-between gap-4">
+            <div>
+              <p className="text-xs font-bold uppercase tracking-[0.22em] text-rose-600">Direct Control</p>
+              <h3 className="mt-2 text-xl font-bold text-slate-900">Rate Section</h3>
+              <p className="mt-2 text-sm text-slate-500">Manage live pair rates and the gateway rate board from one place.</p>
+            </div>
+            <TrendingUp size={20} className="text-rose-600" />
+          </div>
+          <div className="mt-5 flex flex-wrap gap-3">
+            <Link href="/admin/rates" className="inline-flex items-center gap-2 rounded-full bg-slate-950 px-5 py-3 text-sm font-semibold text-white">
+              <TrendingUp size={16} /> Open Rate
+            </Link>
+            <span className="inline-flex items-center rounded-full bg-slate-100 px-4 py-3 text-sm font-medium text-slate-700">{gatewayRates.length} gateway rows</span>
+          </div>
+        </div>
+      </div>
+
+      <div className="space-y-6 fade-up">
+        {managementSections.map((section) => (
+          <SectionCard key={section.title} title={section.title} description={section.description} actions={section.actions} />
+        ))}
+      </div>
+
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1.2fr_1fr] fade-up">
+        <div className="rounded-2xl border border-slate-100 bg-white p-6 shadow-sm premium-card">
+          <div className="mb-4 flex items-center justify-between">
+            <div>
+              <h3 className="text-lg font-semibold text-slate-900">Order Overview</h3>
+              <p className="text-xs text-slate-500">Clear breakdown of processing status and category volume.</p>
+            </div>
+            <Layers3 size={18} className="text-slate-400" />
+          </div>
+          <div className="grid grid-cols-2 gap-4 xl:grid-cols-3">
+            {orderCards.map((card) => (
+              <div key={card.label} className="rounded-2xl border border-slate-100 bg-slate-50 p-4">
+                <p className="text-xs text-slate-500">{card.label}</p>
+                <p className="mt-2 text-2xl font-bold text-slate-900">{card.value}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <div className="rounded-2xl border border-slate-100 bg-white p-6 shadow-sm premium-card">
+          <div className="mb-4 flex items-center justify-between">
+            <div>
+              <h3 className="text-lg font-semibold text-slate-900">User Overview</h3>
+              <p className="text-xs text-slate-500">User state and reserve summary.</p>
+            </div>
+            <PieChart size={18} className="text-slate-400" />
+          </div>
+          <div className="space-y-3">
+            {userCards.map((card) => (
+              <div key={card.label} className="flex items-center justify-between rounded-2xl border border-slate-100 p-4">
+                <span className="text-sm font-medium text-slate-600">{card.label}</span>
+                <span className="text-lg font-bold text-slate-900">{card.value}</span>
+              </div>
+            ))}
+            <div className="rounded-2xl border border-slate-100 bg-slate-50 p-4">
+              <p className="text-xs text-slate-500">Reserve Total</p>
+              <p className="mt-2 text-xl font-bold text-slate-900">{Number(settingsSummary.reserveTotal || 0).toLocaleString("en-US", { maximumFractionDigits: 2 })}</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div className="grid grid-cols-1 gap-6 xl:grid-cols-[1.7fr_0.95fr] fade-up">
+        <div>
+          <div className="mb-3 flex items-center justify-between">
+            <div>
+              <h3 className="text-lg font-semibold text-slate-900">Reserve Board</h3>
+              <p className="text-xs text-slate-500">Preview of the reserve data shown to users and on homepage.</p>
+            </div>
+            <Link href="/admin/reserve" className="rounded-full border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-700">Manage Reserve</Link>
+          </div>
+          <ReserveMethodsTable title="Reserve" items={reserveMethods} />
+        </div>
+        <div>
+          <div className="mb-3 flex items-center justify-between">
+            <div>
+              <h3 className="text-lg font-semibold text-slate-900">Gateway Board</h3>
+              <p className="text-xs text-slate-500">Preview of the gateway rate board used site-wide.</p>
+            </div>
+            <Link href="/admin/rates" className="rounded-full border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-700">Manage Rate</Link>
+          </div>
+          <GatewayRatesTable title="Gateway Rate" items={gatewayRates} />
+        </div>
+      </div>
+
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1.25fr_1fr] fade-up">
+        <div className="rounded-2xl border border-slate-100 bg-white p-6 shadow-sm premium-card">
+          <h3 className="mb-4 text-lg font-semibold text-slate-900">Recent Users</h3>
           <div className="space-y-3">
             {users.map((user) => (
-              <div key={user.id} className="flex items-center justify-between p-4 border border-slate-100 rounded-2xl">
+              <div key={user.id} className="flex items-center justify-between rounded-2xl border border-slate-100 p-4">
                 <div>
                   <p className="font-semibold text-slate-900">{user.name}</p>
                   <p className="text-xs text-slate-500">{user.email}</p>
                 </div>
-                <Link href="/admin/users" className="text-xs font-semibold text-blue-600">
-                  Manage
-                </Link>
+                <Link href="/admin/users" className="text-xs font-semibold text-blue-600">Manage</Link>
               </div>
             ))}
-            {!users.length ? (
-              <div className="rounded-2xl border border-dashed border-slate-200 p-6 text-sm text-slate-500">
-                No users found.
+            {!users.length ? <div className="rounded-2xl border border-dashed border-slate-200 p-6 text-sm text-slate-500">No users found.</div> : null}
+          </div>
+        </div>
+
+        <div className="rounded-2xl border border-slate-100 bg-white p-6 shadow-sm premium-card">
+          <h3 className="mb-4 text-lg font-semibold text-slate-900">System Controls</h3>
+          <div className="space-y-3">
+            {controlCards.map((card) => (
+              <div key={card.id} className="rounded-2xl border border-slate-100 p-4">
+                <p className="text-xs text-slate-500">{card.label}</p>
+                <p className="mt-1 text-lg font-semibold text-slate-900">{card.value}</p>
+                <p className="mt-2 text-xs text-slate-500">{card.detail}</p>
               </div>
-            ) : null}
+            ))}
           </div>
         </div>
       </div>
     </DashboardLayout>
   );
 }
-
-
-
 
 

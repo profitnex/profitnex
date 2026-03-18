@@ -49,7 +49,7 @@ const Hero = () => {
             <div className="inline-block px-4 py-1.5 mb-6 text-sm font-semibold tracking-wide text-blue-600 uppercase bg-blue-50 rounded-full">
               Trusted by 10k+ users
             </div>
-            <h1 className="text-5xl lg:text-7xl font-extrabold text-gray-900 leading-tight">
+            <h1 className="font-antique text-5xl lg:text-7xl text-gray-900 leading-tight">
               Secure & Fast <br />
               <span className="text-blue-600">Currency Exchange</span>
             </h1>
@@ -74,7 +74,7 @@ const Hero = () => {
             transition={{ duration: 0.6, delay: 0.2 }}
             className="bg-white/80 backdrop-blur-md border border-white shadow-2xl rounded-3xl p-6 lg:p-8"
           >
-            <h3 className="text-xl font-bold text-gray-800 mb-6 flex items-center">
+            <h3 className="font-antique text-xl text-gray-800 mb-6 flex items-center">
               <span className="w-2 h-6 bg-blue-600 rounded-full mr-3"></span>
               Exchange Calculator
             </h3>

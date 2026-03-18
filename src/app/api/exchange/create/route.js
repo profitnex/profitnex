@@ -26,14 +26,35 @@ export async function POST(request) {
   const receive = Number(body?.receive || 0);
   const rate = Number(body?.rate || 0);
   const feePercent = Number(body?.fee || 0);
-  const from = body?.from || null;
-  const to = body?.to || null;
-  const account = body?.account || null;
+  const category = String(body?.category || "exchange").trim();
+  const direction = String(body?.direction || "sell").trim();
+  const platform = String(body?.platform || "").trim();
+  const from = body?.from || platform || null;
+  const to = body?.to || body?.localMethod || null;
+  const sendOptionId = String(body?.sendOptionId || "").trim();
+  const receiveOptionId = String(body?.receiveOptionId || "").trim();
+  const account = String(body?.account || body?.walletAddress || "").trim() || null;
   const email = body?.email || null;
   const currency = body?.currency || "USD";
+  const localMethod = String(body?.localMethod || "").trim();
+  const payoutNumber = String(body?.payoutNumber || "").trim();
+  const payoutAccountType = String(body?.payoutAccountType || "").trim();
+  const transactionId = String(body?.transactionId || "").trim();
+  const walletAddress = String(body?.walletAddress || "").trim();
+  const screenshotUrl = String(body?.screenshotUrl || "").trim();
+  const note = String(body?.note || "").trim();
+  const adminAccountSnapshot = body?.adminAccountSnapshot || null;
 
-  if (!from || !to || !amount || !rate) {
-    return NextResponse.json({ error: "Invalid exchange payload." }, { status: 400 });
+  if (!from || !to || !amount || !rate || !platform || !localMethod || !payoutNumber || !transactionId) {
+    return NextResponse.json({ error: "Missing exchange information." }, { status: 400 });
+  }
+
+  if (direction === "buy" && !walletAddress) {
+    return NextResponse.json({ error: "Wallet or receive details are required." }, { status: 400 });
+  }
+
+  if (screenshotUrl && screenshotUrl.length > 2_000_000) {
+    return NextResponse.json({ error: "Screenshot proof is too large." }, { status: 400 });
   }
 
   const userId = toObjectId(token.id);
@@ -46,15 +67,28 @@ export async function POST(request) {
   const doc = {
     referenceId,
     userId,
+    category,
+    direction,
+    platform,
     from,
     to,
+    sendOptionId,
+    receiveOptionId,
     amount,
     currency,
     rate,
     fee: feePercent,
     receive,
     account,
+    walletAddress,
     email,
+    localMethod,
+    payoutNumber,
+    payoutAccountType,
+    transactionId,
+    screenshotUrl,
+    note,
+    adminAccountSnapshot,
     status: "Pending",
     createdAt: now,
     updatedAt: now,

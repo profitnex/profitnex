@@ -1,21 +1,9 @@
 "use client";
-import { useMemo, useState } from "react";
-import Link from "next/link";
-import {
-  Camera,
-  ShieldCheck,
-  Mail,
-  LayoutDashboard,
-  Repeat,
-  ArrowDownLeft,
-  Wallet,
-  BadgeCheck,
-  LifeBuoy,
-} from "lucide-react";
 import { useMutation } from "@tanstack/react-query";
 import Swal from "sweetalert2";
 import DashboardLayout from "@/components/dashboard/DashboardLayout";
 import { useUserDashboardQuery } from "@/components/dashboard/useUserDashboardQuery";
+import { getUserDashboardNavItems } from "@/components/dashboard/userDashboardConfig";
 
 async function saveProfile(payload) {
   const res = await fetch("/api/users/me", {
@@ -23,52 +11,32 @@ async function saveProfile(payload) {
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(payload),
   });
+  const data = await res.json();
   if (!res.ok) {
-    const error = await res.json();
-    throw new Error(error?.error || "Unable to save profile.");
+    throw new Error(data?.error || "Unable to save profile.");
   }
-  return res.json();
+  return data;
 }
 
 export default function ProfilePage() {
   const { data } = useUserDashboardQuery();
   const user = data?.user || {};
-  const displayName = user.name || "Member";
-
-  const [name, setName] = useState(user.name || "");
-  const [phone, setPhone] = useState(user.phone || "");
-  const [country, setCountry] = useState(user.country || "");
-
+  const summary = data?.profileSummary || {};
+  const navItems = getUserDashboardNavItems();
   const mutation = useMutation({ mutationFn: saveProfile });
 
-  const navItems = useMemo(
-    () => [
-      { label: "Dashboard", href: "/dashboard", icon: LayoutDashboard },
-      { label: "New Exchange", href: "/dashboard/exchange", icon: Repeat },
-      { label: "Transactions", href: "/dashboard/transactions", icon: ArrowDownLeft },
-      { label: "Reserved", href: "/dashboard/wallet", icon: Wallet },
-      { label: "Profile", href: "/dashboard/profile", icon: BadgeCheck },
-      { label: "Support", href: "/dashboard/support", icon: LifeBuoy },
-    ],
-    []
-  );
-
-  const handleSave = async () => {
+  const handleSave = async (event) => {
+    event.preventDefault();
+    const formData = new FormData(event.currentTarget);
     try {
-      await mutation.mutateAsync({ name, phone, country });
-      await Swal.fire({
-        title: "Profile updated",
-        text: "Your profile has been saved.",
-        icon: "success",
-        confirmButtonText: "Done",
+      await mutation.mutateAsync({
+        name: String(formData.get("name") || ""),
+        phone: String(formData.get("phone") || ""),
+        country: String(formData.get("country") || ""),
       });
+      await Swal.fire({ title: "Profile updated", text: "Your profile has been saved.", icon: "success" });
     } catch (err) {
-      await Swal.fire({
-        title: "Save failed",
-        text: err?.message || "Unable to save profile.",
-        icon: "error",
-        confirmButtonText: "Ok",
-      });
+      await Swal.fire({ title: "Save failed", text: err?.message || "Unable to save profile.", icon: "error" });
     }
   };
 
@@ -76,97 +44,50 @@ export default function ProfilePage() {
     <DashboardLayout
       role="user"
       title="Profile"
-      subtitle="Dashboard"
-      user={{ name: displayName }}
+      subtitle="Account Details"
+      user={user}
       navItems={navItems}
       actions={[
+        { label: "Overview", href: "/dashboard" },
         { label: "Save Changes", href: "/dashboard/profile", variant: "primary" },
-        { label: "Cancel", href: "/dashboard" },
       ]}
     >
-      <div className="grid grid-cols-1 lg:grid-cols-[1.2fr_1fr] gap-6 fade-up">
-        <div className="bg-white rounded-3xl p-6 shadow-sm space-y-6 premium-card">
-          <div className="flex items-center gap-4">
-            <div className="h-20 w-20 rounded-3xl bg-slate-100 flex items-center justify-center">
-              <Camera size={26} className="text-slate-400" />
+      <div className="grid grid-cols-1 gap-6 xl:grid-cols-[1.05fr_0.95fr] fade-up">
+        <form onSubmit={handleSave} className="premium-card rounded-[2rem] p-6">
+          <p className="text-xs font-bold uppercase tracking-[0.22em] text-slate-400">Profile form</p>
+          <div className="mt-6 grid grid-cols-1 gap-4 md:grid-cols-2">
+            <div>
+              <label className="text-xs font-bold uppercase tracking-[0.22em] text-slate-400">Full name</label>
+              <input name="name" defaultValue={user.name || ""} className="mt-2 w-full rounded-[1.2rem] border border-slate-200 px-4 py-3 text-sm" />
             </div>
             <div>
-              <p className="font-bold text-slate-900">{displayName}</p>
-              <p className="text-sm text-slate-500">Premium User</p>
-            </div>
-            <button className="ml-auto text-sm font-semibold text-blue-600">Change Photo</button>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div>
-              <label className="text-xs font-bold text-gray-400 uppercase tracking-widest">Full Name</label>
-              <input
-                className="mt-2 w-full rounded-2xl border border-slate-100 px-4 py-3 text-sm"
-                value={name}
-                onChange={(event) => setName(event.target.value)}
-              />
+              <label className="text-xs font-bold uppercase tracking-[0.22em] text-slate-400">Phone</label>
+              <input name="phone" defaultValue={user.phone || ""} className="mt-2 w-full rounded-[1.2rem] border border-slate-200 px-4 py-3 text-sm" />
             </div>
             <div>
-              <label className="text-xs font-bold text-gray-400 uppercase tracking-widest">Phone</label>
-              <input
-                className="mt-2 w-full rounded-2xl border border-slate-100 px-4 py-3 text-sm"
-                value={phone}
-                onChange={(event) => setPhone(event.target.value)}
-              />
+              <label className="text-xs font-bold uppercase tracking-[0.22em] text-slate-400">Email</label>
+              <input value={user.email || ""} readOnly className="mt-2 w-full rounded-[1.2rem] border border-slate-200 bg-slate-50 px-4 py-3 text-sm" />
             </div>
             <div>
-              <label className="text-xs font-bold text-gray-400 uppercase tracking-widest">Email</label>
-              <input
-                className="mt-2 w-full rounded-2xl border border-slate-100 px-4 py-3 text-sm"
-                value={user.email || ""}
-                readOnly
-              />
-            </div>
-            <div>
-              <label className="text-xs font-bold text-gray-400 uppercase tracking-widest">Country</label>
-              <input
-                className="mt-2 w-full rounded-2xl border border-slate-100 px-4 py-3 text-sm"
-                value={country}
-                onChange={(event) => setCountry(event.target.value)}
-              />
+              <label className="text-xs font-bold uppercase tracking-[0.22em] text-slate-400">Country</label>
+              <input name="country" defaultValue={user.country || ""} className="mt-2 w-full rounded-[1.2rem] border border-slate-200 px-4 py-3 text-sm" />
             </div>
           </div>
-
-          <div className="flex flex-wrap gap-3">
-            <button
-              onClick={handleSave}
-              disabled={mutation.isPending}
-              className="px-6 py-3 rounded-2xl bg-blue-600 text-white text-sm font-semibold disabled:opacity-70"
-            >
-              {mutation.isPending ? "Saving..." : "Save Changes"}
-            </button>
-            <Link href="/dashboard" className="px-6 py-3 rounded-2xl border border-slate-200 bg-white text-slate-700 text-sm font-semibold">
-              Cancel
-            </Link>
-          </div>
-        </div>
+          <button type="submit" disabled={mutation.isPending} className="mt-6 rounded-[1.2rem] bg-slate-950 px-5 py-3 text-sm font-semibold text-white disabled:opacity-70">
+            {mutation.isPending ? "Saving..." : "Save profile"}
+          </button>
+        </form>
 
         <div className="space-y-6">
-          <div className="bg-white rounded-3xl p-6 shadow-sm premium-card">
-            <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-slate-400 mb-3">
-              <ShieldCheck size={14} /> Security
-            </div>
-            <p className="font-semibold text-slate-900">Account Protection</p>
-            <p className="text-sm text-slate-500 mt-2">Enable two-factor authentication for extra security.</p>
-            <Link href="/dashboard/profile" className="mt-4 text-sm font-semibold text-blue-600 inline-flex">
-              Enable 2FA
-            </Link>
+          <div className="premium-card rounded-[2rem] p-6">
+            <p className="text-xs font-bold uppercase tracking-[0.22em] text-slate-400">Completion</p>
+            <p className="mt-3 text-3xl font-black text-slate-900">{summary.completion || 0}%</p>
+            <p className="mt-2 text-sm text-slate-600">Verification: {summary.verification}</p>
           </div>
-
-          <div className="bg-white rounded-3xl p-6 shadow-sm premium-card">
-            <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-slate-400 mb-3">
-              <Mail size={14} /> Notifications
-            </div>
-            <p className="font-semibold text-slate-900">Email Alerts</p>
-            <p className="text-sm text-slate-500 mt-2">Get updates on exchange status and approvals.</p>
-            <Link href="/dashboard/profile" className="mt-4 text-sm font-semibold text-blue-600 inline-flex">
-              Manage Alerts
-            </Link>
+          <div className="premium-card rounded-[2rem] p-6">
+            <p className="text-xs font-bold uppercase tracking-[0.22em] text-slate-400">Support tier</p>
+            <p className="mt-3 text-xl font-black text-slate-900">{summary.supportTier}</p>
+            <p className="mt-2 text-sm text-slate-600">Profile details help support and approval teams process transactions faster.</p>
           </div>
         </div>
       </div>

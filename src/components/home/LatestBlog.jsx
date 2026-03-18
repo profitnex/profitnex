@@ -47,7 +47,7 @@ const LatestBlog = () => {
             className="max-w-2xl"
           >
             <h4 className="text-blue-600 font-bold uppercase tracking-widest text-sm mb-3">Resources & Insights</h4>
-            <h2 className="text-4xl md:text-5xl font-extrabold text-gray-900 mb-6">Latest From Our Blog</h2>
+            <h2 className="font-antique text-4xl md:text-5xl text-gray-900 mb-6">Latest From Our Blog</h2>
             <p className="text-gray-500 text-lg">
               Stay updated with the latest news, security tips, and tutorials about the digital currency world.
             </p>
@@ -99,7 +99,7 @@ const LatestBlog = () => {
                   </div>
                 </div>
 
-                <h3 className="text-2xl font-bold text-gray-900 mb-4 line-clamp-2 group-hover:text-blue-600 transition-colors">
+                <h3 className="font-antique text-2xl text-gray-900 mb-4 line-clamp-2 group-hover:text-blue-600 transition-colors">
                   <Link href={`/blog/${post.id}`}>{post.title}</Link>
                 </h3>
                 

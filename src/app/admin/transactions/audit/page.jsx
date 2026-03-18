@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useSession } from "next-auth/react";
@@ -67,10 +67,11 @@ export default function AdminTransactionAuditPage() {
     { label: "Dashboard", href: "/admin", icon: TrendingUp },
     { label: "Users", href: "/admin/users", icon: Users },
     { label: "Transactions", href: "/admin/transactions", icon: Wallet },
+    { label: "Reserve", href: "/admin/reserve", icon: FileClock },
     { label: "Exchange Rates", href: "/admin/rates", icon: Settings },
     { label: "Reviews", href: "/admin/reviews", icon: MessageSquare },
     { label: "Bonus", href: "/admin/bonus", icon: BadgePercent },
-    { label: "Blog Posts", href: "/admin/blog", icon: Newspaper },
+    { label: "Offers", href: "/admin/blog", icon: Newspaper },
     { label: "Homepage", href: "/admin/homepage", icon: Home },
   ];
 
@@ -150,7 +151,7 @@ export default function AdminTransactionAuditPage() {
                       {entry.from} {"->"} {entry.to}
                     </p>
                     <p className="text-xs text-slate-400">
-                      {entry.referenceId} · {entry.amount} {entry.currency}
+                      {entry.referenceId} Â· {entry.amount} {entry.currency}
                     </p>
                   </div>
                   <div className="text-right">
@@ -183,6 +184,9 @@ export default function AdminTransactionAuditPage() {
     </DashboardLayout>
   );
 }
+
+
+
 
 
 

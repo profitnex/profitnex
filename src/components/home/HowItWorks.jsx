@@ -46,7 +46,7 @@ const HowItWorks = () => {
             viewport={{ once: true }}
           >
             <h4 className="text-blue-600 font-bold uppercase tracking-widest text-sm mb-3">Simple Process</h4>
-            <h2 className="text-4xl md:text-5xl font-extrabold text-gray-900 mb-6">How to Exchange in 4 Easy Steps</h2>
+            <h2 className="font-antique text-4xl md:text-5xl text-gray-900 mb-6">How to Exchange in 4 Easy Steps</h2>
             <p className="text-gray-500 text-lg leading-relaxed">
               Exchanging your digital assets has never been easier. Just follow these simple steps to complete your transaction securely.
             </p>
@@ -79,7 +79,7 @@ const HowItWorks = () => {
               </div>
 
               {/* Text Content */}
-              <h3 className="text-xl font-bold text-gray-800 mb-4 group-hover:text-blue-600 transition-colors">
+              <h3 className="font-antique text-xl text-gray-800 mb-4 group-hover:text-blue-600 transition-colors">
                 {step.title}
               </h3>
               <p className="text-gray-500 text-sm leading-relaxed px-4">

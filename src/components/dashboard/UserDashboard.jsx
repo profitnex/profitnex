@@ -1,11 +1,21 @@
 "use client";
-import { ArrowDownLeft, BadgeCheck, Wallet, LayoutDashboard, Repeat, LifeBuoy, Bell, Sparkles, ShieldCheck, Timer } from "lucide-react";
-import Sparkline from "@/components/dashboard/Sparkline";
+import Image from "next/image";
+import { ArrowRightLeft, ShieldCheck } from "lucide-react";
 import { useEffect } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Swal from "sweetalert2";
 import DashboardLayout from "@/components/dashboard/DashboardLayout";
+import ExchangeLogo from "@/components/exchange/ExchangeLogo";
 import { useUserDashboardQuery } from "@/components/dashboard/useUserDashboardQuery";
+import { getUserDashboardNavItems } from "@/components/dashboard/userDashboardConfig";
+import GatewayRatesTable from "@/components/exchange/GatewayRatesTable";
+import ReserveMethodsTable from "@/components/exchange/ReserveMethodsTable";
+
+function money(value, currency = "$") {
+  return `${currency}${Number(value || 0).toLocaleString("en-US", {
+    maximumFractionDigits: 2,
+  })}`;
+}
 
 export default function UserDashboard() {
   const { data, isLoading, isError, error } = useUserDashboardQuery();
@@ -15,20 +25,15 @@ export default function UserDashboard() {
   useEffect(() => {
     const shouldWelcome = searchParams?.get("welcome") === "1";
     if (shouldWelcome) {
-      Swal.fire({
-        title: "Welcome!",
-        text: "You are now logged in.",
-        icon: "success",
-        confirmButtonText: "Continue",
-      }).then(() => router.replace("/dashboard"));
+      Swal.fire({ title: "Welcome", text: "Dashboard ready.", icon: "success", confirmButtonText: "Continue" }).then(() => router.replace("/dashboard"));
     }
   }, [searchParams, router]);
 
   if (isLoading) {
     return (
       <div className="p-10">
-        <div className="h-8 w-48 bg-gray-100 rounded animate-pulse mb-4"></div>
-        <div className="h-32 bg-gray-100 rounded-2xl animate-pulse"></div>
+        <div className="mb-4 h-8 w-48 animate-pulse rounded bg-gray-100" />
+        <div className="h-40 animate-pulse rounded-[2rem] bg-gray-100" />
       </div>
     );
   }
@@ -36,197 +41,172 @@ export default function UserDashboard() {
   if (isError || !data) {
     return (
       <div className="p-10">
-        <div className="rounded-2xl border border-rose-100 bg-rose-50 p-4 text-sm text-rose-600">
-          {error?.message || "Unable to load dashboard data."}
-        </div>
+        <div className="rounded-2xl border border-rose-100 bg-rose-50 p-4 text-sm text-rose-600">{error?.message || "Unable to load dashboard data."}</div>
       </div>
     );
   }
 
-  const { user, todayRates, stats, recentTransactions } = data;
-
-  const statusCards = [
-    {
-      label: "Available Balance",
-      value: `$${stats.balance.toLocaleString()}`,
-      note: "Withdrawable now",
-      trend: [12, 14, 16, 18, 20, 22, 24],
-      icon: Wallet,
-      accent: "from-emerald-500 to-emerald-300",
-    },
-    {
-      label: "Pending Release",
-      value: `$${stats.reserved}`,
-      note: "Awaiting settlement",
-      trend: [6, 7, 8, 7, 9, 10, 12],
-      icon: Timer,
-      accent: "from-amber-500 to-amber-300",
-    },
-    {
-      label: "Rewards Earned",
-      value: `$${stats.bonus}`,
-      note: `Bonus ${user.bonusRate}% active`,
-      trend: [2, 3, 4, 6, 7, 8, 10],
-      icon: Sparkles,
-      accent: "from-blue-600 to-blue-400",
-    },
-  ];
-
-  const handleComingSoon = (label) => {
-    Swal.fire({
-      title: "Coming soon",
-      text: `${label} is under construction.`,
-      icon: "info",
-      confirmButtonText: "Ok",
-    });
-  };
-
-  const navItems = [
-    { label: "Dashboard", href: "/dashboard", icon: LayoutDashboard },
-    { label: "New Exchange", href: "/dashboard/exchange", icon: Repeat },
-    { label: "Live Rates", href: "/dashboard/rates", icon: ArrowDownLeft },
-    { label: "Transactions", href: "/dashboard/transactions", icon: ArrowDownLeft },
-    { label: "Reserved", href: "/dashboard/wallet", icon: Wallet },
-    { label: "Profile", href: "/dashboard/profile", icon: BadgeCheck },
-    { label: "Support", href: "/dashboard/support", icon: LifeBuoy },
-  ];
+  const { user, hero, overviewCards, stats, recentTransactions, reserveSummary, supportCenter, exchangeConfig, dailyTransactions } = data;
+  const navItems = getUserDashboardNavItems();
+  const bettingHighlights = (exchangeConfig?.categories || []).find((item) => item.id === "betting")?.platforms?.slice(0, 3) || [];
+  const maxDaily = Math.max(...(dailyTransactions || []).map((item) => item.value), 1);
 
   return (
     <DashboardLayout
       role="user"
-      title="Your Exchange Overview"
-      subtitle="Dashboard"
+      title="User Dashboard"
+      subtitle="Overview"
       user={user}
       navItems={navItems}
-      statusCards={statusCards}
+      statusCards={overviewCards}
       actions={[
-        { label: "Start Exchange", href: "/dashboard/exchange", variant: "primary" },
-        { label: "Live Rates", href: "/dashboard/rates" },
+        { label: "New Exchange", href: "/dashboard/exchange", variant: "primary" },
+        { label: "Current Rate", href: "/dashboard/rates" },
       ]}
     >
-      <div className="bg-white rounded-3xl p-5 shadow-sm border border-slate-100 premium-card fade-up">
-        <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-slate-400">
-          <ShieldCheck size={14} /> Account Status
+      <div className="grid grid-cols-1 gap-5 xl:grid-cols-[1.1fr_0.9fr] fade-up">
+        <div className="space-y-4">
+          <div className="rounded-[1.75rem] bg-red-600 p-5 text-white shadow-sm sm:p-6">
+            <p className="text-xs uppercase tracking-[0.22em] text-white/75">{hero.welcomePrefix}</p>
+            <h2 className="mt-3 text-2xl font-black sm:text-3xl">{hero.greeting}</h2>
+            <p className="mt-2 text-sm text-white/85">{hero.verifiedMessage}</p>
+          </div>
+          <div className="rounded-[1.75rem] border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+            <div className="flex items-center justify-between gap-3">
+              <div>
+                <p className="text-xs uppercase tracking-[0.22em] text-slate-400">{hero.sponsorTitle}</p>
+                <div className="mt-2 flex items-center gap-3">
+                  <div className="rounded-xl border border-slate-200 bg-white px-3 py-3 shadow-sm sm:px-4">
+                    <Image src="/icash-one-logo.svg" alt="iCash.one" width={170} height={42} className="h-9 w-auto sm:h-10" priority />
+                  </div>
+                </div>
+              </div>
+              <ShieldCheck size={18} className="text-blue-600" />
+            </div>
+            <p className="mt-4 text-sm leading-6 text-slate-600">{hero.sponsorDescription}</p>
+          </div>
         </div>
-        <p className="text-sm text-slate-600 mt-2">Verified | Bonus {user.bonusRate}% active</p>
+
+        <div className="rounded-[1.75rem] border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+          <div className="flex items-center justify-between gap-3">
+            <div>
+              <p className="text-xs uppercase tracking-[0.22em] text-slate-400">Betting Highlight</p>
+              <h3 className="mt-2 text-xl font-bold text-slate-900">1xBet, BetWinner, 22Bet</h3>
+            </div>
+            <ArrowRightLeft size={18} className="text-emerald-600" />
+          </div>
+          <div className="mt-5 grid grid-cols-1 gap-3 md:grid-cols-3">
+            {bettingHighlights.map((item) => (
+              <div key={item.id} className="rounded-2xl border border-slate-200 bg-slate-50 p-4">
+                <div className="flex items-center gap-3">
+                  <ExchangeLogo src={item.logo} alt={item.name} size="md" />
+                  <div>
+                    <p className="font-semibold text-slate-900">{item.name}</p>
+                    <p className="text-xs text-slate-500">{item.badge}</p>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+          <div className="mt-5 space-y-3 text-sm text-slate-600">
+            <div className="flex items-center justify-between rounded-2xl bg-slate-50 px-4 py-3"><span>Available balance</span><span className="font-semibold text-slate-900">{money(stats.balance)}</span></div>
+            <div className="flex items-center justify-between rounded-2xl bg-slate-50 px-4 py-3"><span>Bonus</span><span className="font-semibold text-slate-900">{money(stats.bonus)}</span></div>
+            <div className="flex items-center justify-between rounded-2xl bg-slate-50 px-4 py-3"><span>Charge</span><span className="font-semibold text-slate-900">From {exchangeConfig?.rateRules?.betting?.withdrawFee || 1.5}%</span></div>
+          </div>
+        </div>
       </div>
 
-            <div className="grid grid-cols-1 xl:grid-cols-[1.4fr_1fr] gap-6 fade-up">
-              <div className="bg-gradient-to-r from-slate-900 via-slate-900 to-blue-900 text-white rounded-3xl p-6 flex flex-col md:flex-row md:items-center md:justify-between gap-6 shadow-xl premium-card">
-                <div>
-                  <div className="flex items-center gap-2 text-sm text-white/80">
-                    <Sparkles size={16} />
-                    Bonus Offer
-                  </div>
-                  <h2 className="text-2xl font-black mt-2">Get {user.bonusRate}% Bonus on All Transactions</h2>
-                  <p className="text-sm text-white/80 mt-1">Limited-time reward on every exchange.</p>
+      <div className="grid grid-cols-1 gap-5 xl:grid-cols-[1.35fr_1fr] fade-up">
+        <div className="rounded-[1.75rem] border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+          <div className="flex items-center justify-between gap-3">
+            <div>
+              <p className="text-xs uppercase tracking-[0.22em] text-slate-400">Daily Overview</p>
+              <h3 className="mt-2 text-lg font-bold text-slate-900">Daily Transaction Overview</h3>
+            </div>
+            <span className="text-sm font-semibold text-slate-500">{stats.transactions} total</span>
+          </div>
+          <div className="mt-6 grid h-44 grid-cols-7 gap-3 items-end">
+            {(dailyTransactions || []).map((item) => (
+              <div key={item.label} className="flex h-full flex-col items-center justify-end gap-2">
+                <div className="flex w-full items-end rounded-2xl bg-slate-100 px-1">
+                  <div className="w-full rounded-2xl bg-[linear-gradient(180deg,#2563eb,#10203a)]" style={{ height: `${Math.max((item.value / maxDaily) * 140, 16)}px` }}></div>
                 </div>
-                <button
-                  onClick={() => router.push("/dashboard/exchange")}
-                  className="bg-white text-blue-700 font-bold px-6 py-3 rounded-2xl"
-                >
-                  Start Exchange
-                </button>
+                <span className="text-[11px] font-semibold text-slate-500">{item.label}</span>
               </div>
+            ))}
+          </div>
+        </div>
+        <div className="rounded-[1.75rem] border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+          <h3 className="text-lg font-bold text-slate-900">Platform Note</h3>
+          <div className="mt-4 space-y-3 text-sm text-slate-600">
+            <div className="rounded-2xl bg-slate-50 p-4">
+              <p className="font-semibold text-slate-900">{hero.introTitle}</p>
+              <p className="mt-2 leading-6">{hero.introDescription}</p>
+            </div>
+            <div className="flex items-center justify-between rounded-2xl bg-slate-50 px-4 py-3"><span>Approved</span><span className="font-medium text-slate-900">{hero.approvedBy}</span></div>
+            <div className="flex items-center justify-between rounded-2xl bg-slate-50 px-4 py-3"><span>Success Rate</span><span className="font-medium text-slate-900">{hero.successRate}%</span></div>
+            <div className="flex items-center justify-between rounded-2xl bg-slate-50 px-4 py-3"><span>Total Orders</span><span className="font-medium text-slate-900">{hero.transactionCount}</span></div>
+          </div>
+        </div>
+      </div>
 
-              <div className="bg-white rounded-3xl p-6 shadow-sm premium-card">
-                <div className="flex items-center justify-between mb-4">
-                  <h3 className="font-bold text-lg">Quick Actions</h3>
-                  <Bell size={18} className="text-slate-400" />
-                </div>
-                <div className="grid grid-cols-2 gap-4">
-                  <button
-                    onClick={() => router.push("/dashboard/exchange")}
-                    className="rounded-2xl border border-slate-100 p-4 text-left hover:border-blue-200 hover:shadow-sm transition"
-                  >
-                    <p className="text-xs text-slate-400">Action</p>
-                    <p className="font-bold text-slate-900">New Exchange</p>
-                  </button>
-                  <button
-                  onClick={() => router.push("/dashboard/rates")}
-                    className="rounded-2xl border border-slate-100 p-4 text-left hover:border-blue-200 hover:shadow-sm transition"
-                  >
-                    <p className="text-xs text-slate-400">View</p>
-                    <p className="font-bold text-slate-900">Live Rates</p>
-                  </button>
-                <button
-                  onClick={() => router.push("/dashboard/wallet")}
-                  className="rounded-2xl border border-slate-100 p-4 text-left hover:border-blue-200 hover:shadow-sm transition"
-                >
-                    <p className="text-xs text-slate-400">Manage</p>
-                    <p className="font-bold text-slate-900">Wallet</p>
-                  </button>
-                  <button
-                  onClick={() => router.push("/dashboard/support")}
-                    className="rounded-2xl border border-slate-100 p-4 text-left hover:border-blue-200 hover:shadow-sm transition"
-                  >
-                    <p className="text-xs text-slate-400">Help</p>
-                    <p className="font-bold text-slate-900">Support</p>
-                  </button>
-                </div>
+      <div className="grid grid-cols-1 gap-5 xl:grid-cols-[1.7fr_0.95fr] fade-up">
+        <ReserveMethodsTable items={reserveSummary.methods || []} />
+        <GatewayRatesTable items={exchangeConfig.gatewayRates || []} />
+      </div>
+
+      <div className="rounded-[1.75rem] border border-slate-200 bg-white p-5 shadow-sm fade-up sm:p-6">
+        <div className="mb-4 flex items-center justify-between">
+          <h3 className="text-lg font-bold text-slate-900">Recent Transactions</h3>
+          <button onClick={() => router.push("/dashboard/exchange")} className="inline-flex items-center gap-2 rounded-full bg-blue-600 px-4 py-2 text-sm font-semibold text-white">
+            <ArrowRightLeft size={15} /> New Exchange
+          </button>
+        </div>
+        <div className="space-y-3">
+          {recentTransactions.map((tx) => (
+            <div key={tx.id} className="grid gap-3 rounded-[1.25rem] border border-slate-200 p-4 md:grid-cols-[1.4fr_1fr_1fr_auto] md:items-center">
+              <div>
+                <p className="font-semibold text-slate-900">{tx.platform}</p>
+                <p className="text-sm text-slate-500">{tx.referenceId} | {tx.localMethod}</p>
+              </div>
+              <div>
+                <p className="font-semibold text-slate-900">{tx.amount} {tx.currency}</p>
+                <p className="text-xs text-slate-500">Receive {tx.receive.toLocaleString("en-US")} BDT</p>
+              </div>
+              <div>
+                <p className="font-semibold text-slate-900">{tx.approvedBy}</p>
+                <p className="text-xs text-slate-500">{tx.createdAt ? new Date(tx.createdAt).toLocaleDateString("en-US") : "-"}</p>
+              </div>
+              <div>
+                <span className={`rounded-full px-3 py-1 text-xs font-semibold ${tx.status === "Completed" ? "bg-emerald-50 text-emerald-600" : tx.status === "Pending" ? "bg-amber-50 text-amber-600" : "bg-rose-50 text-rose-600"}`}>{tx.status}</span>
               </div>
             </div>
+          ))}
+        </div>
+      </div>
 
-            <div className="grid grid-cols-1 lg:grid-cols-[1.1fr_1fr] gap-6 fade-up">
-              <div className="bg-white rounded-3xl p-6 shadow-sm premium-card">
-                <h3 className="font-bold text-lg mb-4">Today&apos;s Rates</h3>
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                  {todayRates.map((rate) => (
-                    <div key={rate.pair} className="border border-gray-100 rounded-2xl p-4 premium-card">
-                      <p className="text-xs text-gray-400">{rate.pair}</p>
-                      <p className="text-2xl font-black text-slate-900">{rate.rate}</p>
-                      <p className="text-xs text-emerald-500 font-semibold mt-2">Updated just now</p>
-                    </div>
-                  ))}
-                </div>
-              </div>
+      <div className="grid grid-cols-1 gap-5 xl:grid-cols-[1fr_1fr] fade-up">
+        <div className="rounded-[1.75rem] border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+          <h3 className="text-lg font-bold text-slate-900">Support</h3>
+          <div className="mt-4 space-y-3">
+            {supportCenter.links.map((link) => (
+              <a key={link.label} href={link.href} className="block rounded-2xl border border-slate-200 px-4 py-3 text-sm text-slate-700 transition hover:border-blue-300">
+                <span className="font-medium text-slate-900">{link.label}</span>
+                <span className="ml-2 text-slate-500">{link.value}</span>
+              </a>
+            ))}
+          </div>
+        </div>
 
-              <div className="grid grid-cols-2 gap-4">
-                {[
-                  { label: "Total Balance", value: `$${stats.balance.toLocaleString()}`, trend: [12, 14, 16, 15, 18, 20, 22] },
-                  { label: "Transactions", value: stats.transactions, trend: [42, 50, 56, 62, 68, 72, 80] },
-                  { label: "Reserved", value: `$${stats.reserved}`, trend: [6, 7, 8, 7, 9, 10, 12] },
-                  { label: "Bonus Earned", value: `$${stats.bonus}`, trend: [2, 3, 4, 6, 7, 8, 10] },
-                ].map((card) => (
-                  <div key={card.label} className="bg-white rounded-3xl p-5 shadow-sm premium-card">
-                    <div className="flex items-start justify-between">
-                      <div>
-                        <p className="text-xs text-gray-400">{card.label}</p>
-                        <p className="text-2xl font-black text-slate-900">{card.value}</p>
-                      </div>
-                      <Sparkline data={card.trend} />
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            <div className="bg-white rounded-3xl p-6 shadow-sm premium-card fade-up">
-              <div className="flex items-center justify-between mb-4">
-                <h3 className="font-bold text-lg">Recent Transactions</h3>
-                <button onClick={() => router.push("/dashboard/transactions")} className="text-sm font-semibold text-blue-600">
-                  View All
-                </button>
-              </div>
-              <div className="space-y-3">
-                {recentTransactions.map((tx) => (
-                  <div key={tx.id} className="flex flex-wrap items-center justify-between gap-4 p-4 border border-gray-100 rounded-2xl premium-card">
-                    <div>
-                      <p className="font-semibold text-slate-900">{`${tx.from} -> ${tx.to}`}</p>
-                      <p className="text-xs text-gray-400">{tx.amount} {tx.currency}</p>
-                    </div>
-                    <div className="text-right">
-                      <p className="font-bold text-slate-900">{tx.receive.toLocaleString()} BDT</p>
-                      <span className={`text-xs font-semibold ${tx.status === "Completed" ? "text-green-600" : "text-orange-500"}`}>
-                        {tx.status}
-                      </span>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
+        <div className="rounded-[1.75rem] border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+          <h3 className="text-lg font-bold text-slate-900">Status</h3>
+          <div className="mt-4 space-y-3 text-sm text-slate-600">
+            <div className="flex items-center justify-between rounded-2xl bg-slate-50 px-4 py-3"><span>Account</span><span className="font-medium text-slate-900">Verified</span></div>
+            <div className="flex items-center justify-between rounded-2xl bg-slate-50 px-4 py-3"><span>Reserve</span><span className="font-medium text-slate-900">{reserveSummary.releaseWindow}</span></div>
+            <div className="flex items-center justify-between rounded-2xl bg-slate-50 px-4 py-3"><span>Response time</span><span className="font-medium text-slate-900">{supportCenter.responseTime}</span></div>
+          </div>
+        </div>
+      </div>
     </DashboardLayout>
   );
 }
-
-

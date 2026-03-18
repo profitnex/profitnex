@@ -31,12 +31,20 @@ function mapTransaction(doc) {
   return {
     recordId: doc._id?.toString(),
     referenceId: doc.referenceId || doc.id || doc._id?.toString(),
+    category: doc.category || "betting",
+    platform: doc.platform || doc.from?.provider || doc.from || doc.source || "Unknown",
     from: doc.from?.provider || doc.from || doc.source || "Unknown",
     to: doc.to?.provider || doc.to || doc.destination || "Unknown",
+    localMethod: doc.localMethod || doc.to?.provider || doc.to || "Unknown",
     amount: Number(doc.amount || 0),
     currency: doc.currency || "USD",
     receive: Number(doc.receive || doc.payout || 0),
+    rate: Number(doc.rate || 0),
+    fee: Number(doc.fee || 0),
     status: doc.status || "Pending",
+    payoutNumber: doc.payoutNumber || "",
+    transactionId: doc.transactionId || "",
+    screenshotUrl: doc.screenshotUrl || "",
     createdAt: doc.createdAt ? new Date(doc.createdAt).toISOString() : null,
     reviewed: Boolean(doc.review?.rating),
     review: doc.review
@@ -91,6 +99,10 @@ export async function GET(request) {
       { id: regex },
       { from: regex },
       { to: regex },
+      { platform: regex },
+      { localMethod: regex },
+      { transactionId: regex },
+      { payoutNumber: regex },
       { "from.provider": regex },
       { "to.provider": regex },
     ];
@@ -116,12 +128,7 @@ export async function GET(request) {
   delete statsFilter.status;
 
   const [items, total, statusBuckets] = await Promise.all([
-    collection
-      .find(filter)
-      .sort({ createdAt: -1, _id: -1 })
-      .skip(skip)
-      .limit(limit)
-      .toArray(),
+    collection.find(filter).sort({ createdAt: -1, _id: -1 }).skip(skip).limit(limit).toArray(),
     collection.countDocuments(filter),
     collection
       .aggregate([
@@ -143,22 +150,26 @@ export async function GET(request) {
   if (format === "csv") {
     const headers = [
       "Reference ID",
-      "From",
-      "To",
+      "Category",
+      "Platform",
+      "Method",
       "Amount",
       "Currency",
       "Receive",
       "Status",
+      "Transaction ID",
       "Created At",
     ];
     const rows = mapped.map((tx) => [
       tx.referenceId,
-      tx.from,
-      tx.to,
+      tx.category,
+      tx.platform,
+      tx.localMethod,
       tx.amount,
       tx.currency,
       tx.receive,
       tx.status,
+      tx.transactionId,
       tx.createdAt || "",
     ]);
     const csv = [headers, ...rows]
