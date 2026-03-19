@@ -2,8 +2,7 @@
 import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useSession } from "next-auth/react";
-import {
-  Users, Wallet, TrendingUp, Settings, Home, BadgePercent, Newspaper, MessageSquare } from "lucide-react";
+import { Users, Wallet, TrendingUp, Settings, Home, BadgePercent, MessageSquare, FileClock } from "lucide-react";
 import DashboardLayout from "@/components/dashboard/DashboardLayout";
 import AuditToolbar from "@/components/transactions/AuditToolbar";
 import TransactionsPagination from "@/components/transactions/TransactionsPagination";
@@ -28,7 +27,7 @@ function formatDate(value) {
 }
 
 async function fetchAudit({ queryKey }) {
-  const [, params] = queryKey;
+  const [, , params] = queryKey;
   const query = new URLSearchParams(params);
   const res = await fetch(`/api/transactions/audit?${query.toString()}`);
   if (!res.ok) {
@@ -71,7 +70,6 @@ export default function AdminTransactionAuditPage() {
     { label: "Exchange Rates", href: "/admin/rates", icon: Settings },
     { label: "Reviews", href: "/admin/reviews", icon: MessageSquare },
     { label: "Bonus", href: "/admin/bonus", icon: BadgePercent },
-    { label: "Offers", href: "/admin/blog", icon: Newspaper },
     { label: "Homepage", href: "/admin/homepage", icon: Home },
   ];
 
@@ -151,7 +149,7 @@ export default function AdminTransactionAuditPage() {
                       {entry.from} {"->"} {entry.to}
                     </p>
                     <p className="text-xs text-slate-400">
-                      {entry.referenceId} Â· {entry.amount} {entry.currency}
+                      {entry.referenceId} | {entry.amount} {entry.currency}
                     </p>
                   </div>
                   <div className="text-right">
@@ -175,18 +173,8 @@ export default function AdminTransactionAuditPage() {
             ) : null}
           </div>
         )}
-        <TransactionsPagination
-          page={meta.page}
-          totalPages={meta.totalPages}
-          onPageChange={setPage}
-        />
+        <TransactionsPagination page={meta.page} totalPages={meta.totalPages} onPageChange={setPage} />
       </div>
     </DashboardLayout>
   );
 }
-
-
-
-
-
-

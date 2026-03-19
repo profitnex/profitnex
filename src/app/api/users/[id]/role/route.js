@@ -14,12 +14,13 @@ function toObjectId(value) {
 const ALLOWED_ROLES = ["user", "manager", "admin"];
 
 export async function PATCH(request, { params }) {
+  const resolvedParams = await params;
   const token = await getToken({ req: request });
   if (!token || !["admin", "manager"].includes(token.role)) {
     return NextResponse.json({ error: "Forbidden" }, { status: 403 });
   }
 
-  const userId = toObjectId(params?.id);
+  const userId = toObjectId(resolvedParams?.id);
   if (!userId) {
     return NextResponse.json({ error: "Invalid user id" }, { status: 400 });
   }

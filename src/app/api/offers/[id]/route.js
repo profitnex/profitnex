@@ -41,6 +41,7 @@ function normalizeOffer(body = {}) {
 }
 
 export async function PATCH(request, { params }) {
+  const resolvedParams = await params;
   const token = await getToken({ req: request });
   if (!token || token.role !== "admin") {
     return NextResponse.json({ error: "Forbidden" }, { status: 403 });
@@ -75,6 +76,7 @@ export async function PATCH(request, { params }) {
 }
 
 export async function DELETE(request, { params }) {
+  const resolvedParams = await params;
   const token = await getToken({ req: request });
   if (!token || token.role !== "admin") {
     return NextResponse.json({ error: "Forbidden" }, { status: 403 });

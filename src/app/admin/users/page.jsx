@@ -1,9 +1,8 @@
-﻿"use client";
+"use client";
 import { useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useSession } from "next-auth/react";
+import { Users, Wallet, TrendingUp, Settings, Home, BadgePercent, UserCheck, UserX, MessageSquare, FileClock } from "lucide-react";
 import Swal from "sweetalert2";
-import { Users, Wallet, TrendingUp, Settings, Home, BadgePercent, Newspaper, UserCheck, UserX, MessageSquare } from "lucide-react";
 import DashboardLayout from "@/components/dashboard/DashboardLayout";
 import TransactionsPagination from "@/components/transactions/TransactionsPagination";
 
@@ -69,7 +68,6 @@ async function createUser({ name, email, password, role }) {
 }
 
 export default function AdminUsersPage() {
-  const { data: session } = useSession();
   const queryClient = useQueryClient();
   const [search, setSearch] = useState("");
   const [page, setPage] = useState(1);
@@ -176,6 +174,7 @@ export default function AdminUsersPage() {
   const stats = data?.stats || { active: 0, blocked: 0, pending: 0 };
   const items = data?.items || [];
   const meta = data?.meta || { page: 1, totalPages: 1, total: 0 };
+  const currentUser = data?.currentUser || {};
 
   const navItems = [
     { label: "Dashboard", href: "/admin", icon: TrendingUp },
@@ -185,7 +184,6 @@ export default function AdminUsersPage() {
     { label: "Exchange Rates", href: "/admin/rates", icon: Settings },
     { label: "Reviews", href: "/admin/reviews", icon: MessageSquare },
     { label: "Bonus", href: "/admin/bonus", icon: BadgePercent },
-    { label: "Offers", href: "/admin/blog", icon: Newspaper },
     { label: "Homepage", href: "/admin/homepage", icon: Home },
   ];
 
@@ -208,7 +206,7 @@ export default function AdminUsersPage() {
       role="admin"
       title="User Management"
       subtitle="Admin"
-      user={{ name: session?.user?.name || "Admin" }}
+      user={{ name: currentUser.name || "Admin" }}
       navItems={navItems}
       actions={[
         { label: "Invite User", href: "/admin/users", variant: "primary" },
@@ -281,10 +279,10 @@ export default function AdminUsersPage() {
               onClick={toggleAll}
               className="text-xs text-slate-500 underline"
             >
-              {selected.length === items.length ? "Clear selection" : "Select all"}
+              {items.length > 0 && selected.length === items.length ? "Clear selection" : "Select all"}
             </button>
             {items.map((user) => {
-              const isSelf = user.id === session?.user?.id;
+              const isSelf = user.id === currentUser.id;
               const isBlocked = user.status === "blocked";
               return (
                 <div key={user.id} className="flex flex-wrap items-center justify-between gap-4 p-4 border border-gray-100 rounded-2xl premium-card">
@@ -349,6 +347,8 @@ export default function AdminUsersPage() {
     </DashboardLayout>
   );
 }
+
+
 
 
 

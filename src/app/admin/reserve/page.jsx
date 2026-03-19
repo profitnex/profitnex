@@ -2,7 +2,7 @@
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useSession } from "next-auth/react";
-import { Home, MessageSquare, Newspaper, Plus, Save, Settings, Trash2, TrendingUp, Users, Wallet, BadgePercent, FileClock } from "lucide-react";
+import { Home, MessageSquare, Plus, Save, Settings, Trash2, TrendingUp, Users, Wallet, BadgePercent, FileClock } from "lucide-react";
 import DashboardLayout from "@/components/dashboard/DashboardLayout";
 import ReserveMethodsTable from "@/components/exchange/ReserveMethodsTable";
 
@@ -68,7 +68,6 @@ export default function AdminReservePage() {
     { label: "Exchange Rates", href: "/admin/rates", icon: Settings },
     { label: "Reviews", href: "/admin/reviews", icon: MessageSquare },
     { label: "Bonus", href: "/admin/bonus", icon: BadgePercent },
-    { label: "Offers", href: "/admin/blog", icon: Newspaper },
     { label: "Homepage", href: "/admin/homepage", icon: Home },
   ];
 

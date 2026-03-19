@@ -45,6 +45,11 @@ function mapTransaction(doc) {
     payoutNumber: doc.payoutNumber || "",
     transactionId: doc.transactionId || "",
     screenshotUrl: doc.screenshotUrl || "",
+    user: {
+      id: doc.user?._id?.toString?.() || doc.userId?.toString?.() || "",
+      name: doc.user?.name || "",
+      email: doc.user?.email || doc.email || "",
+    },
     createdAt: doc.createdAt ? new Date(doc.createdAt).toISOString() : null,
     reviewed: Boolean(doc.review?.rating),
     review: doc.review
@@ -122,6 +127,7 @@ export async function GET(request) {
 
   const db = await getDb();
   const collection = db.collection("transactions");
+  const usersCollection = db.collection("users");
   const skip = (page - 1) * limit;
 
   const statsFilter = { ...filter };
@@ -145,7 +151,21 @@ export async function GET(request) {
     if (bucket._id === "Failed") stats.failed = bucket.count;
   }
 
-  const mapped = items.map(mapTransaction);
+  const userIds = [...new Set(items.map((item) => item.userId?.toString?.()).filter(Boolean))];
+  const users = userIds.length
+    ? await usersCollection
+        .find({ _id: { $in: userIds.map((id) => new ObjectId(id)) } })
+        .project({ name: 1, email: 1 })
+        .toArray()
+    : [];
+  const usersById = new Map(users.map((user) => [user._id.toString(), user]));
+
+  const mapped = items.map((item) =>
+    mapTransaction({
+      ...item,
+      user: usersById.get(item.userId?.toString?.()) || null,
+    })
+  );
 
   if (format === "csv") {
     const headers = [

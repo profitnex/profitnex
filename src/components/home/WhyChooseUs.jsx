@@ -1,138 +1,172 @@
 "use client";
+
 import { motion } from "framer-motion";
-import { 
-  ShieldCheck, 
-  Zap, 
-  Headset, 
-  CircleDollarSign, 
-  Lock, 
-  RefreshCcw 
+import {
+  ShieldCheck,
+  Globe,
+  TrendingUp,
+  Lock,
+  Sparkles,
+  BadgeCheck,
+  ArrowUpRight,
 } from "lucide-react";
 
 const features = [
   {
     id: 1,
-    title: "High Security",
-    desc: "Your transactions and data are protected with industry-standard SSL encryption and multi-layer security.",
-    icon: <ShieldCheck size={32} />,
-    color: "text-blue-600",
-    bg: "bg-blue-50"
+    title: "Agents Community",
+    desc: "A trusted operating flow built for active users, returning clients, and long-term payment confidence.",
+    icon: ShieldCheck,
+    className: "lg:col-span-7",
   },
   {
     id: 2,
-    title: "Instant Exchange",
-    desc: "No more waiting for hours. Most of our exchange orders are completed within 5 to 15 minutes.",
-    icon: <Zap size={32} />,
-    color: "text-yellow-500",
-    bg: "bg-yellow-50"
+    title: "Locally Adapted Payments",
+    desc: "Designed around local payment habits so the exchange path feels natural, fast, and easy to verify.",
+    icon: Globe,
+    className: "lg:col-span-5",
   },
   {
     id: 3,
-    title: "Best Market Rates",
-    desc: "We offer the most competitive rates in the market with zero hidden fees or extra charges.",
-    icon: <CircleDollarSign size={32} />,
-    color: "text-green-600",
-    bg: "bg-green-50"
+    title: "Emerging Markets",
+    desc: "Built for users who need practical digital exchange access across fast-moving regions and real local methods.",
+    icon: TrendingUp,
+    className: "lg:col-span-4",
   },
   {
     id: 4,
-    title: "24/7 Live Support",
-    desc: "Our dedicated support team is available around the clock to assist you with any issues or queries.",
-    icon: <Headset size={32} />,
-    color: "text-purple-600",
-    bg: "bg-purple-50"
+    title: "Advanced Security",
+    desc: "Strong operational review, proof-based transactions, and admin oversight help every exchange feel protected.",
+    icon: Lock,
+    className: "lg:col-span-4",
   },
   {
     id: 5,
-    title: "Secure Wallet",
-    desc: "Your funds are kept in secure, cold-storage wallets to ensure maximum safety against any threats.",
-    icon: <Lock size={32} />,
-    color: "text-red-600",
-    bg: "bg-red-50"
+    title: "Premium Experience",
+    desc: "A minimal interface, clear steps, and refined visual hierarchy make the product feel modern and trustworthy.",
+    icon: Sparkles,
+    className: "lg:col-span-4",
   },
   {
     id: 6,
-    title: "Automatic System",
-    desc: "Our advanced automated system ensures that your exchange is processed accurately every single time.",
-    icon: <RefreshCcw size={32} />,
-    color: "text-indigo-600",
-    bg: "bg-indigo-50"
-  }
+    title: "Reliable Delivery",
+    desc: "A polished system for faster handling, cleaner approvals, and a more confident end-to-end exchange journey.",
+    icon: BadgeCheck,
+    className: "lg:col-span-12",
+  },
 ];
 
-const WhyChooseUs = () => {
+const container = {
+  hidden: {},
+  show: {
+    transition: {
+      staggerChildren: 0.08,
+    },
+  },
+};
+
+const item = {
+  hidden: { opacity: 0, y: 34 },
+  show: {
+    opacity: 1,
+    y: 0,
+    transition: {
+      duration: 0.55,
+      ease: "easeOut",
+    },
+  },
+};
+
+function FeatureCard({ feature }) {
+  const Icon = feature.icon;
+
   return (
-    <section className="py-20 bg-white relative overflow-hidden">
-      {/* Background Decor */}
-      <div className="absolute top-0 left-1/4 w-96 h-96 bg-blue-50 rounded-full blur-3xl opacity-50 -z-10"></div>
-      
-      <div className="max-w-full mx-auto px-4 sm:px-6 lg:px-8">
-        
-        {/* Header */}
-        <div className="text-center max-w-3xl mx-auto mb-20">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
+    <motion.article
+      variants={item}
+      whileHover={{ y: -8 }}
+      className={`group relative overflow-hidden rounded-[2rem] border border-slate-200 bg-white p-6 shadow-[0_14px_40px_rgba(15,23,42,0.05)] transition-all duration-500 hover:border-slate-300 hover:shadow-[0_28px_70px_rgba(15,23,42,0.1)] ${feature.className}`}
+    >
+      <div className="absolute inset-0 bg-[linear-gradient(135deg,rgba(248,250,252,0.9),transparent_42%,rgba(241,245,249,0.75)_100%)] opacity-0 transition-opacity duration-500 group-hover:opacity-100" />
+      <div className="absolute -right-10 -top-10 h-28 w-28 rounded-full bg-slate-100 opacity-70 blur-2xl transition-transform duration-500 group-hover:scale-125" />
+      <div className="absolute right-6 top-6 text-slate-300 transition-all duration-500 group-hover:text-slate-500 group-hover:translate-x-1 group-hover:-translate-y-1">
+        <ArrowUpRight size={20} />
+      </div>
+
+      <div className="relative z-10 flex h-full flex-col justify-between">
+        <div>
+          <div className="flex h-14 w-14 items-center justify-center rounded-[1.35rem] border border-slate-200 bg-slate-50 text-slate-700 transition-all duration-500 group-hover:scale-105 group-hover:bg-white">
+            <Icon size={24} />
+          </div>
+
+          <h3 className="mt-6 max-w-[16ch] text-[1.7rem] font-semibold leading-tight text-slate-900">
+            {feature.title}
+          </h3>
+        </div>
+
+        <div className="mt-8">
+          <p className="max-w-[42ch] text-sm leading-7 text-slate-600">{feature.desc}</p>
+          <div className="mt-6 flex items-center gap-4">
+            <div className="h-px flex-1 bg-gradient-to-r from-slate-300 via-slate-200 to-transparent" />
+            <span className="text-[10px] font-bold uppercase tracking-[0.28em] text-slate-400">
+              Trusted
+            </span>
+          </div>
+        </div>
+      </div>
+    </motion.article>
+  );
+}
+
+export default function WhyChooseUs() {
+  return (
+    <section className="relative overflow-hidden bg-white py-20 lg:py-28">
+      <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-slate-200 to-transparent" />
+      <div className="pointer-events-none absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-slate-200 to-transparent" />
+
+      <div className="relative mx-auto max-w-[1400px] px-4 sm:px-6 lg:px-8">
+        <div className="mx-auto max-w-3xl text-center">
+          <motion.p
+            initial={{ opacity: 0, y: 18 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
+            className="text-[10px] font-bold uppercase tracking-[0.38em] text-slate-500"
           >
-            <h4 className="text-blue-600 font-bold uppercase tracking-widest text-sm mb-3">Core Advantages</h4>
-            <h2 className="text-4xl md:text-5xl font-extrabold text-gray-900 mb-6">
-              Why Thousands Trust <span className="text-blue-600">Exonpay</span>
-            </h2>
-            <p className="text-gray-500 text-lg">
-              We provide a seamless, secure, and lightning-fast currency exchange experience designed for the modern world.
-            </p>
-          </motion.div>
+            Why Us
+          </motion.p>
+
+          <motion.h2
+            initial={{ opacity: 0, y: 24 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.05 }}
+            viewport={{ once: true }}
+            className="mt-5 font-antique text-4xl text-slate-900 sm:text-5xl lg:text-[4rem]"
+          >
+            Built To Feel Trusted
+          </motion.h2>
+
+          <motion.p
+            initial={{ opacity: 0, y: 24 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.1 }}
+            viewport={{ once: true }}
+            className="mx-auto mt-5 max-w-2xl text-base leading-8 text-slate-600 sm:text-lg"
+          >
+            Clean structure, stronger motion, and a more balanced card composition designed to make the section feel premium.
+          </motion.p>
         </div>
 
-        {/* Features Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-          {features.map((feature, index) => (
-            <motion.div
-              key={feature.id}
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              transition={{ delay: index * 0.1 }}
-              viewport={{ once: true }}
-              whileHover={{ y: -10 }}
-              className="p-8 rounded-3xl border border-gray-100 bg-white shadow-sm hover:shadow-xl hover:border-blue-100 transition-all duration-300 group"
-            >
-              {/* Icon */}
-              <div className={`w-16 h-16 ${feature.bg} ${feature.color} rounded-2xl flex items-center justify-center mb-6 group-hover:scale-110 transition-transform`}>
-                {feature.icon}
-              </div>
-
-              {/* Content */}
-              <h3 className="text-2xl font-bold text-gray-800 mb-4 group-hover:text-blue-600 transition-colors">
-                {feature.title}
-              </h3>
-              <p className="text-gray-600 leading-relaxed">
-                {feature.desc}
-              </p>
-            </motion.div>
+        <motion.div
+          variants={container}
+          initial="hidden"
+          whileInView="show"
+          viewport={{ once: true, amount: 0.12 }}
+          className="mt-16 grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-12"
+        >
+          {features.map((feature) => (
+            <FeatureCard key={feature.id} feature={feature} />
           ))}
-        </div>
-
-        {/* Bottom Trust Info */}
-        <div className="mt-20 p-8 rounded-3xl bg-blue-600 flex flex-col md:flex-row items-center justify-between gap-6 text-white overflow-hidden relative">
-          {/* Decorative Circle */}
-          <div className="absolute -right-10 -bottom-10 w-40 h-40 bg-white/10 rounded-full"></div>
-          
-          <div className="relative z-10">
-            <h3 className="text-2xl font-bold mb-2">Ready to experience the best service?</h3>
-            <p className="text-blue-100">Join over 10,000+ satisfied users today.</p>
-          </div>
-          
-          <div className="flex gap-4 relative z-10">
-            <button className="bg-white text-blue-600 px-8 py-3 rounded-xl font-bold hover:bg-blue-50 transition-colors">
-              Create Free Account
-            </button>
-          </div>
-        </div>
-
+        </motion.div>
       </div>
     </section>
   );
-};
-
-export default WhyChooseUs;
+}

@@ -149,15 +149,25 @@ export async function GET(request) {
 
   const queue = pendingTransactions.map((item) => ({
     id: item._id?.toString(),
+    recordId: item._id?.toString(),
+    referenceId: item.referenceId || item._id?.toString(),
     title: item.referenceId || item.platform || "Pending order",
     meta: `${item.from || item.platform || "Unknown"} -> ${item.to || item.localMethod || "Unknown"} | ${formatMoney(item.amount)} ${item.currency || "USD"}`,
     status: item.status || "Pending",
+    from: item.from || item.platform || "Unknown",
+    to: item.to || item.localMethod || "Unknown",
+    amount: Number(item.amount || 0),
+    currency: item.currency || "USD",
+    transactionId: item.transactionId || "",
+    screenshotUrl: item.screenshotUrl || "",
+    createdAt: item.createdAt ? new Date(item.createdAt).toISOString() : null,
   }));
 
   const users = recentUsers.map((item) => ({
     id: item._id?.toString(),
     name: item.name || "User",
-    status: item.status || "Active",
+    status: String(item.status || "active").toLowerCase(),
+    role: item.role || "user",
     email: item.email || "",
   }));
 
@@ -169,6 +179,12 @@ export async function GET(request) {
   }));
 
   return NextResponse.json({
+    currentUser: {
+      id: token.id || null,
+      role: token.role || "user",
+      name: token.name || "",
+      email: token.email || "",
+    },
     stats: {
       totalUsers: stats.totalUsers,
       totalTransactions: stats.totalTransactions,
@@ -203,5 +219,6 @@ export async function GET(request) {
     },
   });
 }
+
 
 

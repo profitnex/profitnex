@@ -12,12 +12,13 @@ function toObjectId(value) {
 }
 
 export async function PATCH(request, { params }) {
+  const resolvedParams = await params;
   const token = await getToken({ req: request });
   if (!token || token.role !== "admin") {
     return NextResponse.json({ error: "Forbidden" }, { status: 403 });
   }
 
-  const reviewId = toObjectId(params?.id);
+  const reviewId = toObjectId(resolvedParams?.id);
   if (!reviewId) {
     return NextResponse.json({ error: "Invalid review id" }, { status: 400 });
   }

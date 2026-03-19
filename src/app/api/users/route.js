@@ -51,6 +51,12 @@ export async function GET(request) {
   }
 
   return NextResponse.json({
+    currentUser: {
+      id: token.id || null,
+      name: token.name || "",
+      email: token.email || "",
+      role: token.role || "user",
+    },
     meta: {
       page,
       limit,

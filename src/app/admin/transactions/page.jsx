@@ -2,8 +2,7 @@
 import { useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useSession } from "next-auth/react";
-import {
-  Users, Wallet, TrendingUp, Settings, Home, BadgePercent, Newspaper, MessageSquare } from "lucide-react";
+import { Users, Wallet, TrendingUp, Settings, Home, BadgePercent, MessageSquare, FileClock } from "lucide-react";
 import DashboardLayout from "@/components/dashboard/DashboardLayout";
 import TransactionsToolbar from "@/components/transactions/TransactionsToolbar";
 import TransactionsStats from "@/components/transactions/TransactionsStats";
@@ -29,7 +28,7 @@ function formatDate(value) {
 }
 
 async function fetchTransactions({ queryKey }) {
-  const [, params] = queryKey;
+  const [, , params] = queryKey;
   const query = new URLSearchParams(params);
   const res = await fetch(`/api/transactions?${query.toString()}`);
   if (!res.ok) {
@@ -136,7 +135,6 @@ export default function AdminTransactionsPage() {
     { label: "Exchange Rates", href: "/admin/rates", icon: Settings },
     { label: "Reviews", href: "/admin/reviews", icon: MessageSquare },
     { label: "Bonus", href: "/admin/bonus", icon: BadgePercent },
-    { label: "Offers", href: "/admin/blog", icon: Newspaper },
     { label: "Homepage", href: "/admin/homepage", icon: Home },
   ];
 
@@ -274,9 +272,3 @@ export default function AdminTransactionsPage() {
     </DashboardLayout>
   );
 }
-
-
-
-
-
-

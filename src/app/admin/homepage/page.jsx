@@ -2,7 +2,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useSession } from "next-auth/react";
 import { useMemo, useState } from "react";
-import { BadgePercent, FileClock, Home, MessageSquare, Newspaper, Plus, Save, Settings, Trash2, TrendingUp, Users, Wallet } from "lucide-react";
+import { BadgePercent, FileClock, Home, MessageSquare, Plus, Save, Settings, Trash2, TrendingUp, Users, Wallet } from "lucide-react";
 import DashboardLayout from "@/components/dashboard/DashboardLayout";
 
 async function fetchSettings() {
@@ -154,7 +154,6 @@ export default function AdminHomepagePage() {
     { label: "Exchange Rates", href: "/admin/rates", icon: Settings },
     { label: "Reviews", href: "/admin/reviews", icon: MessageSquare },
     { label: "Bonus", href: "/admin/bonus", icon: BadgePercent },
-    { label: "Offers", href: "/admin/blog", icon: Newspaper },
     { label: "Homepage", href: "/admin/homepage", icon: Home },
   ];
 

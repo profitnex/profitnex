@@ -1,8 +1,5 @@
 ﻿"use client";
-import { useMemo, useState } from "react";
-import { useQuery } from "@tanstack/react-query";
-import { useSession } from "next-auth/react";
-import { Users, Wallet, TrendingUp, Settings, Home, BadgePercent, Newspaper, MessageSquare } from "lucide-react";
+import { Users, Wallet, TrendingUp, Settings, Home, BadgePercent, MessageSquare, FileClock } from "lucide-react";
 import DashboardLayout from "@/components/dashboard/DashboardLayout";
 import TransactionsPagination from "@/components/transactions/TransactionsPagination";
 
@@ -40,7 +37,6 @@ export default function AdminUserAuditPage() {
     { label: "Exchange Rates", href: "/admin/rates", icon: Settings },
     { label: "Reviews", href: "/admin/reviews", icon: MessageSquare },
     { label: "Bonus", href: "/admin/bonus", icon: BadgePercent },
-    { label: "Offers", href: "/admin/blog", icon: Newspaper },
     { label: "Homepage", href: "/admin/homepage", icon: Home },
   ];
 
@@ -116,6 +112,7 @@ export default function AdminUserAuditPage() {
     </DashboardLayout>
   );
 }
+
 
 
 

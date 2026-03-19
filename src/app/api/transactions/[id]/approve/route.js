@@ -12,12 +12,13 @@ function toObjectId(value) {
 }
 
 export async function POST(request, { params }) {
+  const resolvedParams = await params;
   const token = await getToken({ req: request });
   if (!token || !["admin", "manager"].includes(token.role)) {
     return NextResponse.json({ error: "Forbidden" }, { status: 403 });
   }
 
-  const recordId = toObjectId(params?.id);
+  const recordId = toObjectId(resolvedParams?.id);
   if (!recordId) {
     return NextResponse.json({ error: "Invalid transaction id" }, { status: 400 });
   }

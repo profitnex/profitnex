@@ -2,7 +2,7 @@
 import { useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useSession } from "next-auth/react";
-import { Users, Wallet, TrendingUp, Settings, Home, BadgePercent, Newspaper, Pencil, Trash2, History, MessageSquare, Plus, Save, FileClock } from "lucide-react";
+import { Users, Wallet, TrendingUp, Settings, Home, BadgePercent, Pencil, Trash2, History, MessageSquare, Plus, Save, FileClock } from "lucide-react";
 import DashboardLayout from "@/components/dashboard/DashboardLayout";
 import RateEditorModal from "@/components/rates/RateEditorModal";
 import RateHistoryModal from "@/components/rates/RateHistoryModal";
@@ -180,7 +180,6 @@ export default function AdminRatesPage() {
     { label: "Exchange Rates", href: "/admin/rates", icon: Settings },
     { label: "Reviews", href: "/admin/reviews", icon: MessageSquare },
     { label: "Bonus", href: "/admin/bonus", icon: BadgePercent },
-    { label: "Offers", href: "/admin/blog", icon: Newspaper },
     { label: "Homepage", href: "/admin/homepage", icon: Home },
   ];
 

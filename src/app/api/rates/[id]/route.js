@@ -16,12 +16,13 @@ function toObjectId(value) {
 }
 
 export async function PATCH(request, { params }) {
+  const resolvedParams = await params;
   const token = await getToken({ req: request });
   if (!token || token.role !== "admin") {
     return NextResponse.json({ error: "Forbidden" }, { status: 403 });
   }
 
-  const recordId = toObjectId(params?.id);
+  const recordId = toObjectId(resolvedParams?.id);
   if (!recordId) {
     return NextResponse.json({ error: "Invalid rate id" }, { status: 400 });
   }
@@ -81,12 +82,13 @@ export async function PATCH(request, { params }) {
 }
 
 export async function DELETE(request, { params }) {
+  const resolvedParams = await params;
   const token = await getToken({ req: request });
   if (!token || token.role !== "admin") {
     return NextResponse.json({ error: "Forbidden" }, { status: 403 });
   }
 
-  const recordId = toObjectId(params?.id);
+  const recordId = toObjectId(resolvedParams?.id);
   if (!recordId) {
     return NextResponse.json({ error: "Invalid rate id" }, { status: 400 });
   }

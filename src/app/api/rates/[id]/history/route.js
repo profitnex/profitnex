@@ -12,12 +12,13 @@ function toObjectId(value) {
 }
 
 export async function GET(request, { params }) {
+  const resolvedParams = await params;
   const token = await getToken({ req: request });
   if (!token || token.role !== "admin") {
     return NextResponse.json({ error: "Forbidden" }, { status: 403 });
   }
 
-  const rateId = toObjectId(params?.id);
+  const rateId = toObjectId(resolvedParams?.id);
   if (!rateId) {
     return NextResponse.json({ error: "Invalid rate id" }, { status: 400 });
   }

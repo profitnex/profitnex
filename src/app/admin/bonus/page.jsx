@@ -1,6 +1,6 @@
 ﻿"use client";
 import Link from "next/link";
-import { Users, Wallet, TrendingUp, Settings, Home, BadgePercent, Newspaper, MessageSquare, FileClock } from "lucide-react";
+import { Users, Wallet, TrendingUp, Settings, Home, BadgePercent, MessageSquare, FileClock } from "lucide-react";
 import DashboardLayout from "@/components/dashboard/DashboardLayout";
 
 export default function AdminBonusPage() {
@@ -12,7 +12,6 @@ export default function AdminBonusPage() {
     { label: "Exchange Rates", href: "/admin/rates", icon: Settings },
     { label: "Reviews", href: "/admin/reviews", icon: MessageSquare },
     { label: "Bonus", href: "/admin/bonus", icon: BadgePercent },
-    { label: "Offers", href: "/admin/blog", icon: Newspaper },
     { label: "Homepage", href: "/admin/homepage", icon: Home },
   ];
 
