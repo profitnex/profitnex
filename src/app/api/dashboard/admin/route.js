@@ -49,7 +49,6 @@ export async function GET(request) {
   const transactionsCollection = db.collection("transactions");
   const ratesCollection = db.collection("rates");
   const settingsCollection = db.collection("dashboard_settings");
-  const offersCollection = db.collection("offers");
 
   const sevenDaysAgo = new Date();
   sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 6);
@@ -67,7 +66,6 @@ export async function GET(request) {
     categoryBuckets,
     userStatusBuckets,
     totalReserveBucket,
-    offersCount,
   ] = await Promise.all([
     usersCollection.countDocuments({}),
     transactionsCollection.aggregate([
@@ -101,7 +99,6 @@ export async function GET(request) {
     transactionsCollection.aggregate([{ $group: { _id: "$category", count: { $sum: 1 } } }]).toArray(),
     usersCollection.aggregate([{ $group: { _id: { $ifNull: ["$status", "Active"] }, count: { $sum: 1 } } }]).toArray(),
     transactionsCollection.aggregate([{ $group: { _id: null, totalReserve: { $sum: { $cond: [{ $eq: ["$status", "Pending"] }, { $ifNull: ["$receive", 0] }, 0] } } } }]).toArray(),
-    offersCollection.countDocuments({}),
   ]);
 
   const stats = { totalUsers, totalTransactions: 0, profit: 0, pending: 0 };
@@ -142,7 +139,6 @@ export async function GET(request) {
     { id: "methods", label: "Payment Methods", detail: "User exchange payment methods", value: String(settings.payoutMethods?.length || 0) },
     { id: "platforms", label: "Gateway Platforms", detail: "Betting + crypto services", value: String((settings.exchangeCategories || []).reduce((sum, item) => sum + (item.platforms?.length || 0), 0)) },
     { id: "support", label: "Support Links", detail: "Shown on user dashboard", value: String(settings.supportLinks?.length || 0) },
-    { id: "offers", label: "Offers", detail: "Published offer collection", value: String(offersCount || 0) },
     { id: "betting-fee", label: "Betting Charge", detail: "Deposit / withdraw fee", value: `${settings.exchangeRules?.betting?.depositFee || 0}% / ${settings.exchangeRules?.betting?.withdrawFee || 0}%` },
     { id: "crypto-fee", label: "Crypto Charge", detail: "Buy / sell fee", value: `${settings.exchangeRules?.crypto?.buyFee || 0}% / ${settings.exchangeRules?.crypto?.sellFee || 0}%` },
   ];

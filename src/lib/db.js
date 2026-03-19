@@ -48,7 +48,6 @@ export async function ensureIndexes() {
     await db.collection("rates_history").createIndex({ rateId: 1, createdAt: -1 });
     await db.collection("user_audit").createIndex({ createdAt: -1 });
     await db.collection("user_audit").createIndex({ userId: 1, createdAt: -1 });
-    await db.collection("offers").createIndex({ status: 1, order: 1, updatedAt: -1 });
   })();
 
   if (process.env.NODE_ENV !== "production") {

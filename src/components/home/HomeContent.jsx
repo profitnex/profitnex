@@ -7,7 +7,6 @@ import HomePromoSection from "@/components/home/HomePromoSection";
 import HomeRateReserveSection from "@/components/home/HomeRateReserveSection";
 import HomeTicker from "@/components/home/HomeTicker";
 import HowItWorks from "@/components/home/HowItWorks";
-import LatestBlog from "@/components/home/LatestBlog";
 import LiveRates from "@/components/home/LiveRates";
 import Partners from "@/components/home/Partners";
 import Testimonials from "@/components/home/Testimonials";

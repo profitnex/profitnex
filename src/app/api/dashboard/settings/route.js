@@ -27,7 +27,6 @@ function mergeSettings(payload = {}) {
     payoutMethods: payload.payoutMethods || DEFAULT_DASHBOARD_SETTINGS.payoutMethods,
     processSteps: payload.processSteps || DEFAULT_DASHBOARD_SETTINGS.processSteps,
     supportLinks: payload.supportLinks || DEFAULT_DASHBOARD_SETTINGS.supportLinks,
-    offers: payload.offers || DEFAULT_DASHBOARD_SETTINGS.offers,
   };
 }
 

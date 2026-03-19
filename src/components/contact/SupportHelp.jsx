@@ -13,11 +13,11 @@ import Link from "next/link";
 const helpOptions = [
   {
     id: 1,
-    title: "Help Center & Guides",
-    desc: "Browse our detailed documentation on how to use the platform, security tips, and more.",
+    title: "Support Center",
+    desc: "Open the support desk to get account help, exchange guidance, and fast issue resolution from our team.",
     icon: <BookOpen size={28} className="text-blue-600" />,
-    action: "Browse Guides",
-    link: "/blog"
+    action: "Open Support",
+    link: "/dashboard/support"
   },
   {
     id: 2,

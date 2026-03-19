@@ -1,10 +1,10 @@
-"use client";
+﻿"use client";
 import { useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { signOut, useSession } from "next-auth/react";
-import { motion } from "framer-motion"; // এনিমেশনের জন্য ইমপোর্ট
+import { motion } from "framer-motion"; // à¦à¦¨à¦¿à¦®à§‡à¦¶à¦¨à§‡à¦° à¦œà¦¨à§à¦¯ à¦‡à¦®à¦ªà§‹à¦°à§à¦Ÿ
 
 const Navbar = () => {
   const [isOpen, setIsOpen] = useState(false);
@@ -17,7 +17,6 @@ const Navbar = () => {
     { name: "Home", href: "/" },
     { name: "Exchange", href: "/dashboard/exchange" },
     { name: "Rates", href: "/dashboard/rates" },
-    // { name: "Blog", href: "/blog" },
     { name: "Contact", href: "/dashboard/support" },
   ];
 
@@ -97,7 +96,7 @@ const Navbar = () => {
         </div>
       </div>
 
-      {/* --- এনিমেটেড ৪ রঙের বর্ডার (নিচে) --- */}
+      {/* --- à¦à¦¨à¦¿à¦®à§‡à¦Ÿà§‡à¦¡ à§ª à¦°à¦™à§‡à¦° à¦¬à¦°à§à¦¡à¦¾à¦° (à¦¨à¦¿à¦šà§‡) --- */}
       <div className="absolute bottom-0 left-0 w-full h-[2px] overflow-hidden">
         <motion.div
           initial={{ x: "-100%" }}
@@ -152,4 +151,5 @@ const Navbar = () => {
 };
 
 export default Navbar;
+
 

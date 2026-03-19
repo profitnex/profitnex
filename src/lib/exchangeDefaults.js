@@ -347,10 +347,6 @@ export const DEFAULT_DASHBOARD_SETTINGS = {
     { label: "WhatsApp", value: "+880 1711-000000", href: "https://wa.me/8801711000000" },
     { label: "Email", value: "support@icash.one", href: "mailto:support@icash.one" },
   ],
-  offers: [
-    { title: "Deposit Bonus", description: "2.5% on selected approved orders." },
-    { title: "Charge", description: "From 1.5% depending on pair." },
-  ],
 };
 
 export function createRateCards(rateDocs) {

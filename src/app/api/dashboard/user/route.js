@@ -107,7 +107,6 @@ export async function GET(request) {
   const transactions = db.collection("transactions");
   const rates = db.collection("rates");
   const settingsCollection = db.collection("dashboard_settings");
-  const offersCollection = db.collection("offers");
 
   const user = await users.findOne({ _id: userId });
   if (!user) {
@@ -118,7 +117,7 @@ export async function GET(request) {
   sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 6);
   sevenDaysAgo.setHours(0, 0, 0, 0);
 
-  const [recent, aggregates, rateDocs, settingsDoc, dailyBuckets, offerDocs] = await Promise.all([
+  const [recent, aggregates, rateDocs, settingsDoc, dailyBuckets] = await Promise.all([
     transactions.find({ userId }).sort({ createdAt: -1, _id: -1 }).limit(6).toArray(),
     transactions.aggregate([
       { $match: { userId } },
@@ -139,7 +138,6 @@ export async function GET(request) {
         },
       },
     ]).toArray(),
-    offersCollection.find({ status: "published" }).sort({ order: 1, updatedAt: -1, _id: -1 }).limit(6).toArray(),
   ]);
 
   const summary = { Completed: 0, Pending: 0, Failed: 0 };
@@ -171,19 +169,32 @@ export async function GET(request) {
   const activeRates = rateDocs?.length ? rateDocs : DEFAULT_RATES;
   const todayRates = createRateCards(activeRates);
   const exchangeSettings = mergeSettings(settingsDoc?.payload || {});
-  const offers = offerDocs.length
-    ? offerDocs.map((item) => ({
-        id: item._id?.toString(),
-        title: item.title || "",
-        description: item.description || "",
-        badge: item.badge || "",
-        image: item.image || "",
-        ctaLabel: item.ctaLabel || "",
-        ctaHref: item.ctaHref || "",
-        status: item.status || "published",
-        order: Number(item.order || 0),
-      }))
-    : DEFAULT_DASHBOARD_SETTINGS.offers;
+  const bonusCards = [
+    {
+      title: "Active Bonus",
+      description: `${bonusRate}% bonus is applied on eligible approved transactions.`,
+      status: "Live",
+      image: "",
+      ctaLabel: "Start Exchange",
+      ctaHref: "/dashboard/exchange",
+    },
+    {
+      title: "Fast Reserve Release",
+      description: "Pending reserve is tracked live so you can follow release activity from your dashboard.",
+      status: summary.Pending ? "Pending" : "Ready",
+      image: "",
+      ctaLabel: "View Reserve",
+      ctaHref: "/dashboard/reserve",
+    },
+    {
+      title: "Live Rate Board",
+      description: "Check current exchange rates and fees before placing a new order.",
+      status: "Updated",
+      image: "",
+      ctaLabel: "See Rates",
+      ctaHref: "/dashboard/rates",
+    },
+  ];
 
   const recentTransactions = recent.map(mapTransaction);
   const lastTransaction = recentTransactions[0] || null;
@@ -231,7 +242,6 @@ export async function GET(request) {
       introTitle: exchangeSettings.content.introTitle,
       introDescription: exchangeSettings.content.introDescription,
     },
-    offers,
     todayRates,
     dailyTransactions,
     exchangeConfig: {
@@ -267,14 +277,7 @@ export async function GET(request) {
       activeBonus: bonusRate,
       availableBonus: bonus,
       lifetimeBonus: Math.round(bonus * 1.6),
-      cards: offers.map((item) => ({
-        title: item.title,
-        description: item.description,
-        status: item.badge || (item.status === "published" ? "Live" : "Draft"),
-        image: item.image || "",
-        ctaLabel: item.ctaLabel || "",
-        ctaHref: item.ctaHref || "",
-      })),
+      cards: bonusCards,
     },
     profileSummary: {
       completion: [user.name, user.email, user.phone, user.country].filter(Boolean).length * 25,
@@ -288,8 +291,8 @@ export async function GET(request) {
     },
     recentTransactions,
     spotlight: {
-      title: offers?.[0]?.title || "Deposit bonus 2.5%",
-      description: offers?.[0]?.description || exchangeSettings.content.introDescription,
+      title: "Verified exchange support",
+      description: exchangeSettings.content.introDescription,
       fee: `From ${exchangeSettings.exchangeRules?.betting?.withdrawFee || 1.5}%`,
       partnerTitle: "iCash Bangladesh",
     },
@@ -300,5 +303,3 @@ export async function GET(request) {
     ],
   });
 }
-
-
