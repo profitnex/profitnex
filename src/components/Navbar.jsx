@@ -15,7 +15,7 @@ const Navbar = () => {
 
   const navLinks = [
     { name: "Home", href: "/" },
-    { name: "Exchange", href: "/dashboard/exchange" },
+    { name: "Deposit", href: "/dashboard/deposit" },
     { name: "Rates", href: "/dashboard/rates" },
     { name: "Contact", href: "/dashboard/support" },
   ];

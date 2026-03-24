@@ -1,11 +1,16 @@
-import { Geist, Geist_Mono } from "next/font/google";
+import { Onest, Space_Grotesk, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import LayoutShell from "@/components/LayoutShell";
 import AuthSessionProvider from "@/components/auth/SessionProvider";
 import QueryProvider from "@/components/QueryProvider";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
+const onest = Onest({
+  variable: "--font-onest",
+  subsets: ["latin"],
+});
+
+const spaceGrotesk = Space_Grotesk({
+  variable: "--font-space-grotesk",
   subsets: ["latin"],
 });
 
@@ -23,7 +28,7 @@ export default function RootLayout({ children }) {
   return (
     <html lang="en">
       <body
-        className={`${geistSans.variable} ${geistMono.variable} antialiased`}
+        className={`${onest.variable} ${spaceGrotesk.variable} ${geistMono.variable} antialiased`}
       >
         <AuthSessionProvider>
           <QueryProvider>

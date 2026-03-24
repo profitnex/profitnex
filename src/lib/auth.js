@@ -4,6 +4,47 @@ import GoogleProvider from "next-auth/providers/google";
 import { MongoDBAdapter } from "@next-auth/mongodb-adapter";
 import { clientPromise, getDb } from "@/lib/db";
 import { verifyPassword } from "@/lib/passwords";
+import { ensureUserPublicId } from "@/lib/userPublicId";
+
+async function hydrateTokenUser(db, token, user) {
+  const lookup = user?.id
+    ? { _id: user.id }
+    : token?.id
+      ? { _id: token.id }
+      : token?.email
+        ? { email: token.email }
+        : null;
+
+  if (!lookup) {
+    return { token, dbUser: null };
+  }
+
+  const query = lookup._id ? { _id: typeof lookup._id === "string" ? lookup._id : lookup._id } : { email: lookup.email };
+  let dbUser = null;
+
+  if (query._id) {
+    const { ObjectId } = await import("mongodb");
+    try {
+      dbUser = await db.collection("users").findOne({ _id: new ObjectId(query._id) });
+    } catch {
+      dbUser = null;
+    }
+  } else {
+    dbUser = await db.collection("users").findOne({ email: query.email });
+  }
+
+  if (!dbUser) {
+    return { token, dbUser: null };
+  }
+
+  const publicUserId = await ensureUserPublicId(db, dbUser);
+
+  token.id = dbUser._id.toString();
+  token.role = dbUser.role || user?.role || "user";
+  token.publicUserId = publicUserId;
+
+  return { token, dbUser: { ...dbUser, publicUserId } };
+}
 
 export const authOptions = {
   adapter: MongoDBAdapter(clientPromise, {
@@ -36,12 +77,15 @@ export const authOptions = {
           return null;
         }
 
+        const publicUserId = await ensureUserPublicId(db, user);
+
         return {
           id: user._id.toString(),
           name: user.name || null,
           email: user.email || null,
           image: user.image || null,
           role: user.role || "user",
+          publicUserId,
         };
       },
     }),
@@ -58,18 +102,19 @@ export const authOptions = {
     signIn: "/login",
   },
   callbacks: {
+    async signIn() {
+      return true;
+    },
     async jwt({ token, user }) {
       if (user) {
         token.id = user.id;
         token.role = user.role || "user";
+        token.publicUserId = user.publicUserId || token.publicUserId;
       }
 
-      if (!token.role && token.email) {
-        const db = await getDb();
-        const dbUser = await db.collection("users").findOne({ email: token.email });
-        token.role = dbUser?.role || "user";
-      }
-      return token;
+      const db = await getDb();
+      const hydrated = await hydrateTokenUser(db, token, user);
+      return hydrated.token;
     },
     async session({ session, token }) {
       if (session.user && token?.id) {
@@ -78,11 +123,12 @@ export const authOptions = {
       if (session.user && token?.role) {
         session.user.role = token.role;
       }
+      if (session.user && token?.publicUserId) {
+        session.user.publicUserId = token.publicUserId;
+      }
       return session;
     },
   },
 };
 
 export default NextAuth(authOptions);
-
-

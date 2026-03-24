@@ -1,7 +1,8 @@
-﻿import { NextResponse } from "next/server";
+import { NextResponse } from "next/server";
 import { ObjectId } from "mongodb";
 import { ensureIndexes, withTransaction } from "@/lib/db";
 import { hashPassword } from "@/lib/passwords";
+import { createUserPublicIdCandidate } from "@/lib/userPublicId";
 
 const ALLOWED_ROLES = ["user", "manager", "admin"];
 
@@ -44,6 +45,7 @@ export async function POST(request) {
       image: null,
       role: requestedRole && canSetRole ? requestedRole : "user",
       status: "active",
+      publicUserId: createUserPublicIdCandidate(),
       hashedPassword: await hashPassword(password),
       createdAt: now,
       updatedAt: now,
@@ -58,10 +60,9 @@ export async function POST(request) {
         }
 
         await db.collection("users").insertOne(user, { session });
-        return { userId: user._id.toString() };
+        return { userId: user._id.toString(), publicUserId: user.publicUserId };
       });
     } catch (txError) {
-      // Fallback for MongoDB deployments that do not support transactions (e.g., single-node/M0).
       const { getDb } = await import("@/lib/db");
       const db = await getDb();
       const existing = await db.collection("users").findOne({ email });
@@ -70,7 +71,7 @@ export async function POST(request) {
       } else {
         try {
           await db.collection("users").insertOne(user);
-          result = { userId: user._id.toString() };
+          result = { userId: user._id.toString(), publicUserId: user.publicUserId };
         } catch (insertError) {
           if (insertError?.code === 11000) {
             result = { conflict: true };
@@ -85,9 +86,8 @@ export async function POST(request) {
       return NextResponse.json({ error: "Email already in use." }, { status: 409 });
     }
 
-    return NextResponse.json({ ok: true, userId: result.userId });
+    return NextResponse.json({ ok: true, userId: result.userId, publicUserId: result.publicUserId });
   } catch (error) {
     return NextResponse.json({ error: "Unable to register." }, { status: 500 });
   }
 }
-

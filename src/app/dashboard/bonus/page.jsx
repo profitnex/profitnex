@@ -22,7 +22,7 @@ export default function BonusCenterPage() {
       navItems={navItems}
       actions={[
         { label: "Overview", href: "/dashboard" },
-        { label: "New Exchange", href: "/dashboard/exchange", variant: "primary" },
+        { label: "Deposit", href: "/dashboard/deposit", variant: "primary" },
       ]}
     >
       <div className="grid grid-cols-1 gap-6 md:grid-cols-3 fade-up">

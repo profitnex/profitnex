@@ -1,4 +1,4 @@
-﻿import { NextResponse } from "next/server";
+import { NextResponse } from "next/server";
 import { ObjectId } from "mongodb";
 import { getToken } from "next-auth/jwt";
 import { getDb } from "@/lib/db";
@@ -9,6 +9,7 @@ import {
   createRateCards,
   createReserveMethods,
 } from "@/lib/exchangeDefaults";
+import { ensureUserPublicId } from "@/lib/userPublicId";
 
 function toObjectId(value) {
   try {
@@ -52,13 +53,14 @@ function mapTransaction(doc) {
   };
 }
 
-function createOverviewCards({ balance, reserved, bonus, totalTransactions, completedCount, totalReceived }) {
+function createOverviewCards({ balance, totalTransactions, totalExchange, totalDeposit, totalWithdraw, pendingOrders, successRate }) {
   return [
-    { label: "Total Exchange", value: `$${formatMoney(totalReceived)}`, note: `${totalTransactions} orders`, trend: [18, 22, 24, 29, 35, 38, 44], accent: "from-slate-700 to-slate-500" },
-    { label: "Balance", value: `$${formatMoney(balance)}`, note: "Available", trend: [10, 12, 15, 19, 21, 23, 27], accent: "from-slate-700 to-slate-500" },
-    { label: "Reserve", value: `$${formatMoney(reserved)}`, note: "Pending release", trend: [9, 8, 12, 11, 13, 12, 14], accent: "from-slate-700 to-slate-500" },
-    { label: "Bonus", value: `$${formatMoney(bonus)}`, note: "Available", trend: [2, 3, 4, 5, 7, 8, 10], accent: "from-slate-700 to-slate-500" },
-    { label: "Approved", value: String(completedCount), note: "Completed", trend: [4, 6, 8, 9, 10, 12, 13], accent: "from-slate-700 to-slate-500" },
+    { label: "Available Balance", value: `${formatMoney(balance)}`, note: "Current balance", trend: [10, 12, 15, 19, 21, 23, 27], accent: "from-blue-600 to-sky-500", highlight: true },
+    { label: "Total Exchange", value: `${formatMoney(totalExchange)}`, note: `${totalTransactions} orders`, trend: [18, 22, 24, 29, 35, 38, 44], accent: "from-slate-700 to-slate-500" },
+    { label: "Total Deposit", value: `${formatMoney(totalDeposit)}`, note: "Deposit and buy", trend: [8, 11, 13, 17, 18, 20, 24], accent: "from-emerald-600 to-teal-500" },
+    { label: "Total Withdraw", value: `${formatMoney(totalWithdraw)}`, note: "Withdraw and sell", trend: [7, 9, 10, 12, 15, 16, 19], accent: "from-amber-500 to-orange-500" },
+    { label: "Pending Orders", value: String(pendingOrders || 0), note: "Waiting for review", trend: [3, 4, 5, 5, 6, 7, 8], accent: "from-violet-600 to-fuchsia-500" },
+    { label: "Success Rate", value: `${successRate || 0}%`, note: "Completed performance", trend: [72, 75, 78, 82, 86, 91, 95], accent: "from-cyan-600 to-blue-500" },
   ];
 }
 
@@ -113,15 +115,21 @@ export async function GET(request) {
     return NextResponse.json({ error: "User not found" }, { status: 404 });
   }
 
+  const publicUserId = await ensureUserPublicId(db, user);
+
   const sevenDaysAgo = new Date();
   sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 6);
   sevenDaysAgo.setHours(0, 0, 0, 0);
 
-  const [recent, aggregates, rateDocs, settingsDoc, dailyBuckets] = await Promise.all([
+  const [recent, aggregates, directionBuckets, rateDocs, settingsDoc, dailyBuckets] = await Promise.all([
     transactions.find({ userId }).sort({ createdAt: -1, _id: -1 }).limit(6).toArray(),
     transactions.aggregate([
       { $match: { userId } },
       { $group: { _id: "$status", count: { $sum: 1 }, receive: { $sum: "$receive" }, amount: { $sum: "$amount" } } },
+    ]).toArray(),
+    transactions.aggregate([
+      { $match: { userId } },
+      { $group: { _id: "$direction", amount: { $sum: "$amount" }, receive: { $sum: "$receive" } } },
     ]).toArray(),
     rates.find({ active: true }).sort({ updatedAt: -1, _id: -1 }).limit(6).toArray(),
     settingsCollection.findOne({ key: "user-dashboard" }),
@@ -160,6 +168,16 @@ export async function GET(request) {
     }
   }
 
+  const directionSummary = { deposit: 0, withdraw: 0 };
+  for (const bucket of directionBuckets) {
+    if (bucket._id === "deposit" || bucket._id === "buy") {
+      directionSummary.deposit += Number(bucket.amount || 0);
+    }
+    if (bucket._id === "withdraw" || bucket._id === "sell") {
+      directionSummary.withdraw += Number(bucket.amount || 0);
+    }
+  }
+
   const bonusRate = Number(user.bonusRate || 2.5);
   const balance = Number(user.balance ?? volumeSummary.Completed ?? 0);
   const reserved = Number(user.reserved ?? volumeSummary.Pending ?? 0);
@@ -175,31 +193,36 @@ export async function GET(request) {
       description: `${bonusRate}% bonus is applied on eligible approved transactions.`,
       status: "Live",
       image: "",
-      ctaLabel: "Start Exchange",
-      ctaHref: "/dashboard/exchange",
+      ctaLabel: "Deposit",
+      ctaHref: "/dashboard/deposit",
     },
     {
       title: "Fast Reserve Release",
       description: "Pending reserve is tracked live so you can follow release activity from your dashboard.",
       status: summary.Pending ? "Pending" : "Ready",
       image: "",
-      ctaLabel: "View Reserve",
-      ctaHref: "/dashboard/reserve",
+      ctaLabel: "Withdraw",
+      ctaHref: "/dashboard/withdraw",
     },
     {
-      title: "Live Rate Board",
-      description: "Check current exchange rates and fees before placing a new order.",
+      title: "User Transfer",
+      description: "Send balance to any logged-in user instantly using their unique user ID.",
       status: "Updated",
       image: "",
-      ctaLabel: "See Rates",
-      ctaHref: "/dashboard/rates",
+      ctaLabel: "Send Money",
+      ctaHref: "/dashboard/send-money",
     },
   ];
 
   const recentTransactions = recent.map(mapTransaction);
   const lastTransaction = recentTransactions[0] || null;
-  const reserveMethods = createReserveMethods(exchangeSettings.payoutMethods, reserved || 1);
-  const gatewayRates = createGatewayRates(exchangeSettings.exchangeCategories);
+  const reserveMethods = exchangeSettings.reserveBoard?.length
+    ? exchangeSettings.reserveBoard
+    : createReserveMethods(exchangeSettings.payoutMethods, reserved || 1);
+  const gatewayRates = exchangeSettings.gatewayBoard?.length
+    ? exchangeSettings.gatewayBoard
+    : createGatewayRates(exchangeSettings.exchangeCategories);
+  const adminReserveTotal = reserveMethods.reduce((sum, item) => sum + Number(item.totalReserved || 0), 0);
 
   const bucketMap = new Map(
     dailyBuckets.map((item) => [
@@ -227,11 +250,16 @@ export async function GET(request) {
       country: user.country || "Bangladesh",
       joinedAt: user.createdAt ? new Date(user.createdAt).toISOString() : null,
       tier: user.tier || "User",
+      publicUserId,
+      bkashNumber: user.bkashNumber || "",
+      nagadNumber: user.nagadNumber || "",
+      profileCompletion: Math.min(100, Math.round(([user.name, user.email, user.phone, user.country, publicUserId, user.bkashNumber, user.nagadNumber].filter(Boolean).length / 7) * 100)),
+      verificationStatus: ([user.name, user.email, user.phone, user.country, publicUserId, user.bkashNumber, user.nagadNumber].filter(Boolean).length === 7) ? "Verified" : "Unverified",
     },
     hero: {
       greeting: `Welcome ${String(user.name || "Member")}`,
       title: "Dashboard",
-      subtitle: "User exchange panel",
+      subtitle: "User money panel",
       approvedBy: summary.Completed,
       transactionCount: totalTransactions,
       successRate,
@@ -265,9 +293,10 @@ export async function GET(request) {
       avgTicket,
       totalExchange: volumeSummary.Total,
     },
-    overviewCards: createOverviewCards({ balance, reserved, bonus, totalTransactions, completedCount: summary.Completed, totalReceived: volumeSummary.Total }),
+    overviewCards: createOverviewCards({ balance, totalTransactions, totalExchange: volumeSummary.Total, totalDeposit: directionSummary.deposit, totalWithdraw: directionSummary.withdraw, pendingOrders: summary.Pending, successRate }),
     reserveSummary: {
-      total: reserved,
+      total: adminReserveTotal,
+      userReserved: reserved,
       pendingOrders: summary.Pending,
       releaseWindow: summary.Pending ? "Pending manual release" : "No pending reserve",
       methods: reserveMethods,
@@ -280,9 +309,9 @@ export async function GET(request) {
       cards: bonusCards,
     },
     profileSummary: {
-      completion: [user.name, user.email, user.phone, user.country].filter(Boolean).length * 25,
+      completion: Math.min(100, Math.round(([user.name, user.email, user.phone, user.country, publicUserId, user.bkashNumber, user.nagadNumber].filter(Boolean).length / 7) * 100)),
       supportTier: user.supportTier || "Normal",
-      verification: user.verified === false ? "Pending" : "Verified",
+      verification: ([user.name, user.email, user.phone, user.country, publicUserId, user.bkashNumber, user.nagadNumber].filter(Boolean).length === 7) ? "Verified" : "Unverified",
     },
     supportCenter: {
       links: exchangeSettings.supportLinks,
@@ -299,7 +328,7 @@ export async function GET(request) {
     timeline: [
       { label: "Last approved", value: lastTransaction ? lastTransaction.referenceId : "No order", meta: lastTransaction?.createdAt ? new Date(lastTransaction.createdAt).toLocaleString("en-US") : "Create exchange" },
       { label: "Average ticket", value: `$${formatMoney(avgTicket)}`, meta: "User history" },
-      { label: "Approval desk", value: `${summary.Completed}`, meta: "Completed approvals" },
+      { label: "Your user ID", value: publicUserId, meta: "Use this for send money" },
     ],
   });
 }

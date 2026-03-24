@@ -23,7 +23,7 @@ const PopularRates = () => {
             <p className="text-xs text-gray-400 font-bold uppercase tracking-widest mt-1">{"Most Traded Today"}</p>
           </div>
         </div>
-        <Link href="/dashboard/exchange" className="hidden sm:block text-sm font-bold text-blue-600 hover:underline">
+        <Link href="/dashboard/deposit" className="hidden sm:block text-sm font-bold text-blue-600 hover:underline">
           {"View All Pairs →"}
         </Link>
       </div>
@@ -66,7 +66,7 @@ const PopularRates = () => {
             </div>
 
             {/* Quick Button */}
-            <Link href="/dashboard/exchange">
+            <Link href="/dashboard/deposit">
               <button className="w-full bg-gray-50 group-hover:bg-blue-600 group-hover:text-white py-3 rounded-xl font-bold text-xs text-gray-600 transition-all flex items-center justify-center gap-2">
                 <span>{"Exchange Now"}</span>
                 <Zap size={14} className="group-hover:fill-current" />

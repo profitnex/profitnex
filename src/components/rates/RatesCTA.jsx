@@ -31,7 +31,7 @@ const RatesCTA = () => {
               </p>
               
               <div className="flex flex-wrap justify-center lg:justify-start gap-4">
-                <Link href="/dashboard/exchange">
+                <Link href="/dashboard/deposit">
                   <motion.button
                     whileHover={{ scale: 1.05 }}
                     whileTap={{ scale: 0.95 }}

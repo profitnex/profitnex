@@ -143,9 +143,9 @@ const RatesTable = () => {
                     </td>
 
                     <td className="px-8 py-6 text-right">
-                      <Link href="/dashboard/exchange">
+                      <Link href="/dashboard/deposit">
                         <button className="bg-gray-900 text-white px-5 py-2.5 rounded-xl font-bold text-xs hover:bg-blue-600 transition-all flex items-center gap-2 ml-auto group/btn">
-                          <span>{"Exchange"}</span>
+                          <span>{"Deposit"}</span>
                           <Zap size={14} fill="currentColor" className="group-hover/btn:scale-110" />
                         </button>
                       </Link>

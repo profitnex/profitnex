@@ -1,16 +1,10 @@
-﻿@import "tailwindcss";
-
-@font-face {
-  font-family: "Antique Legacy";
-  src: url("/fonts/antique-legacy-light.woff2") format("woff2");
-  font-weight: 300;
-  font-style: normal;
-  font-display: swap;
-}
+@import "tailwindcss";
 
 :root {
-  --font-sans: var(--font-geist-sans), "Segoe UI", "Helvetica Neue", sans-serif;
-  --font-display: "Antique Legacy", var(--font-geist-sans), "Segoe UI", "Helvetica Neue", sans-serif;
+  --text-color--font--body: var(--font-onest), "Onest", sans-serif;
+  --text-color--font--heading: var(--font-space-grotesk), "Space Grotesk", sans-serif;
+  --font-sans: var(--text-color--font--body);
+  --font-display: var(--text-color--font--heading);
   --surface-0: #f3f4f8;
   --surface-1: #ffffff;
   --surface-2: #f8fafc;
@@ -23,8 +17,12 @@
   --brand-red: #dc2626;
 }
 
+html {
+  font-family: var(--text-color--font--body);
+}
+
 body {
-  font-family: var(--font-sans);
+  font-family: var(--text-color--font--body);
   color: var(--ink-strong);
   background:
     radial-gradient(circle at top left, rgba(37, 99, 235, 0.07), transparent 22%),
@@ -32,9 +30,18 @@ body {
     linear-gradient(180deg, #f8fafc 0%, #f3f4f8 100%);
 }
 
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  font-family: var(--text-color--font--heading);
+  letter-spacing: -0.03em;
+}
+
 .font-antique {
-  font-family: var(--font-display);
-  font-weight: 300;
+  font-family: var(--text-color--font--heading);
   letter-spacing: -0.03em;
 }
 
@@ -171,4 +178,3 @@ body {
     transform: translateX(-33.333%);
   }
 }
-

@@ -17,7 +17,7 @@ export default function DashboardSupportPage() {
       navItems={navItems}
       actions={[
         { label: "Overview", href: "/dashboard" },
-        { label: "New Exchange", href: "/dashboard/exchange", variant: "primary" },
+        { label: "Deposit", href: "/dashboard/deposit", variant: "primary" },
       ]}
     >
       <div className="grid grid-cols-1 gap-6 xl:grid-cols-[0.9fr_1.1fr] fade-up">

@@ -116,7 +116,7 @@ const RateCalculator = () => {
                 </p>
               </div>
 
-              <Link href="/dashboard/exchange" className="block">
+              <Link href="/dashboard/deposit" className="block">
                 <button className="w-full bg-blue-600 hover:bg-blue-700 text-white py-4 rounded-2xl font-black text-lg transition-all shadow-xl shadow-blue-600/20 flex items-center justify-center gap-2 group">
                   <Zap size={20} fill="currentColor" />
                   <span>{"Exchange Now"}</span>

@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Bell, LogOut, Menu, ShieldCheck, X } from "lucide-react";
+import { ArrowDownCircle, ArrowRightLeft, ArrowUpCircle, Bell, LogOut, Menu, ShieldCheck, Wallet, X } from "lucide-react";
 import { signOut } from "next-auth/react";
 import { useState } from "react";
 import Sparkline from "@/components/dashboard/Sparkline";
@@ -20,6 +20,8 @@ export default function DashboardLayout({
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const displayName = user?.name || "iCash.one";
   const displayRole = role.charAt(0).toUpperCase() + role.slice(1);
+  const completion = Number(user?.profileCompletion || 0);
+  const isVerifiedAccount = user?.verificationStatus === "Verified" || completion >= 100;
 
   const defaultCards = [
     { label: "Trust Score", value: "98.7%", note: "Compliance", trend: [72, 76, 78, 82, 85, 90, 98], accent: "from-slate-700 to-slate-500" },
@@ -29,13 +31,22 @@ export default function DashboardLayout({
 
   const cardsToRender = statusCards?.length ? statusCards : defaultCards;
 
+  const cardIcons = {
+    "Available Balance": Wallet,
+    "Total Exchange": ArrowRightLeft,
+    "Total Deposit": ArrowDownCircle,
+    "Total Withdraw": ArrowUpCircle,
+    "Pending Orders": Bell,
+    "Success Rate": ShieldCheck,
+  };
+
   const renderSidebar = (mobile = false) => (
     <aside className={`${mobile ? "relative h-full w-[86%] max-w-sm rounded-r-[2rem]" : "sticky top-6 min-h-[calc(100vh-3rem)] rounded-[2rem]"} glass-panel flex flex-col overflow-hidden p-0 text-slate-900`}>
       <div className="border-b border-slate-200/80 px-6 py-6">
         <div className="flex items-center justify-between gap-3">
           <div>
             <p className="text-2xl font-black tracking-tight text-slate-950">icash.one</p>
-            <p className="mt-1 text-[10px] font-semibold uppercase tracking-[0.24em] text-blue-700">Verified Panel</p>
+            <p className="mt-1 text-[10px] font-semibold uppercase tracking-[0.24em] text-blue-700">Control Panel</p>
           </div>
           {mobile ? (
             <button onClick={() => setIsSidebarOpen(false)} className="flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200 bg-white/80 text-slate-700">
@@ -51,9 +62,14 @@ export default function DashboardLayout({
             <div>
               <p className="text-[11px] uppercase tracking-[0.24em] text-slate-300">{displayRole} Portal</p>
               <p className="mt-2 text-base font-bold text-white">{displayName}</p>
-              <p className="mt-1 text-xs text-slate-300">Secure exchange and payout access</p>
+              <p className="mt-1 text-xs text-slate-300">{isVerifiedAccount ? "Verified account access" : "Secure exchange and payout access"}</p>
+              <div className={`mt-3 inline-flex items-center gap-2 rounded-full px-3 py-1 text-[11px] font-semibold ${isVerifiedAccount ? "bg-sky-400/15 text-sky-200" : "bg-white/10 text-slate-200"}`}>
+                <ShieldCheck size={13} className={isVerifiedAccount ? "text-sky-300" : "text-slate-200"} />
+                <span>{isVerifiedAccount ? "Verified Account" : "Unverified"}</span>
+              </div>
+              {!isVerifiedAccount ? <p className="mt-2 text-[11px] text-slate-300">Please complete verification</p> : null}
             </div>
-            <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-white/10 text-white">
+            <span className={`flex h-10 w-10 items-center justify-center rounded-2xl ${isVerifiedAccount ? "bg-sky-400/15 text-sky-300" : "bg-white/10 text-white"}`}>
               <ShieldCheck size={18} />
             </span>
           </div>
@@ -148,26 +164,28 @@ export default function DashboardLayout({
               </div>
             </div>
 
-            <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-5 fade-up">
-              {cardsToRender.map((item) => (
-                <div key={item.label} className="premium-card rounded-[1.5rem] p-5">
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-6 fade-up">
+              {cardsToRender.map((item) => {
+                const Icon = item.icon || cardIcons[item.label];
+                return (
+                <div key={item.label} className={item.highlight ? "rounded-[1.5rem] border border-blue-200 bg-[linear-gradient(135deg,#ffffff,rgba(239,246,255,0.96))] p-5 shadow-[0_18px_40px_rgba(37,99,235,0.14)]" : "premium-card rounded-[1.5rem] p-5"}>
                   <div className="flex items-start justify-between gap-3">
                     <div>
                       <div className="flex items-center gap-2 text-[11px] uppercase tracking-[0.22em] text-slate-400">
-                        {item.icon ? (
+                        {Icon ? (
                           <span className={`flex h-8 w-8 items-center justify-center rounded-2xl bg-gradient-to-br ${item.accent || "from-slate-700 to-slate-500"} text-white shadow-sm`}>
-                            <item.icon size={14} />
+                            <Icon size={14} />
                           </span>
                         ) : null}
                         <span>{item.label}</span>
                       </div>
-                      <p className="mt-3 text-2xl font-black text-slate-900">{item.value}</p>
-                      {item.note ? <p className="mt-2 text-xs text-slate-500">{item.note}</p> : null}
+                      <p className={`mt-3 text-2xl font-black ${item.highlight ? "text-blue-700" : "text-slate-900"}`}>{item.value}</p>
+                      {item.note ? <p className={`mt-2 text-xs ${item.highlight ? "text-blue-600" : "text-slate-500"}`}>{item.note}</p> : null}
                     </div>
                     {item.trend ? <Sparkline data={item.trend} /> : null}
                   </div>
                 </div>
-              ))}
+              );})}
             </div>
 
             {children}

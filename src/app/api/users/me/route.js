@@ -26,6 +26,8 @@ export async function PATCH(request) {
   const name = body?.name?.trim() || null;
   const phone = body?.phone?.trim() || null;
   const country = body?.country?.trim() || null;
+  const bkashNumber = body?.bkashNumber?.trim() || null;
+  const nagadNumber = body?.nagadNumber?.trim() || null;
 
   if (name && name.length > 120) {
     return NextResponse.json({ error: "Name is too long." }, { status: 400 });
@@ -36,6 +38,12 @@ export async function PATCH(request) {
   if (country && country.length > 80) {
     return NextResponse.json({ error: "Country is too long." }, { status: 400 });
   }
+  if (bkashNumber && bkashNumber.length > 40) {
+    return NextResponse.json({ error: "bKash number is too long." }, { status: 400 });
+  }
+  if (nagadNumber && nagadNumber.length > 40) {
+    return NextResponse.json({ error: "Nagad number is too long." }, { status: 400 });
+  }
 
   const db = await getDb();
   const users = db.collection("users");
@@ -44,6 +52,8 @@ export async function PATCH(request) {
     ...(name !== null ? { name } : {}),
     ...(phone !== null ? { phone } : {}),
     ...(country !== null ? { country } : {}),
+    ...(bkashNumber !== null ? { bkashNumber } : {}),
+    ...(nagadNumber !== null ? { nagadNumber } : {}),
     updatedAt: new Date(),
   };
 

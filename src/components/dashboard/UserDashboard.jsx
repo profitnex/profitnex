@@ -1,6 +1,6 @@
 "use client";
 import Image from "next/image";
-import { ArrowRightLeft, ShieldCheck } from "lucide-react";
+import { ArrowDownCircle, ArrowRightLeft, ArrowUpCircle, Send, ShieldCheck } from "lucide-react";
 import { useEffect } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Swal from "sweetalert2";
@@ -16,6 +16,30 @@ function money(value, currency = "$") {
     maximumFractionDigits: 2,
   })}`;
 }
+
+const quickActions = [
+  {
+    label: "Deposit",
+    href: "/dashboard/deposit",
+    icon: ArrowDownCircle,
+    description: "Go to betting deposit and crypto buy flow.",
+    accent: "text-emerald-600",
+  },
+  {
+    label: "Withdraw",
+    href: "/dashboard/withdraw",
+    icon: ArrowUpCircle,
+    description: "Open betting withdraw and crypto sell section.",
+    accent: "text-amber-600",
+  },
+  {
+    label: "Send Money",
+    href: "/dashboard/send-money",
+    icon: Send,
+    description: "Transfer balance to another user with user ID.",
+    accent: "text-blue-600",
+  },
+];
 
 export default function UserDashboard() {
   const { data, isLoading, isError, error } = useUserDashboardQuery();
@@ -60,8 +84,9 @@ export default function UserDashboard() {
       navItems={navItems}
       statusCards={overviewCards}
       actions={[
-        { label: "New Exchange", href: "/dashboard/exchange", variant: "primary" },
-        { label: "Current Rate", href: "/dashboard/rates" },
+        { label: "Deposit", href: "/dashboard/deposit", variant: "primary" },
+        { label: "Withdraw", href: "/dashboard/withdraw" },
+        { label: "Send Money", href: "/dashboard/send-money" },
       ]}
     >
       <div className="grid grid-cols-1 gap-5 xl:grid-cols-[1.1fr_0.9fr] fade-up">
@@ -70,6 +95,10 @@ export default function UserDashboard() {
             <p className="text-xs uppercase tracking-[0.22em] text-white/75">{hero.welcomePrefix}</p>
             <h2 className="mt-3 text-2xl font-black sm:text-3xl">{hero.greeting}</h2>
             <p className="mt-2 text-sm text-white/85">{hero.verifiedMessage}</p>
+            <div className="mt-5 rounded-[1.2rem] bg-white/10 px-4 py-3 text-sm text-white/90">
+              <p className="text-[11px] uppercase tracking-[0.22em] text-white/70">Your user ID</p>
+              <p className="mt-2 break-all text-lg font-black">{user.publicUserId}</p>
+            </div>
           </div>
           <div className="rounded-[1.75rem] border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
             <div className="flex items-center justify-between gap-3">
@@ -90,28 +119,34 @@ export default function UserDashboard() {
         <div className="rounded-[1.75rem] border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
           <div className="flex items-center justify-between gap-3">
             <div>
-              <p className="text-xs uppercase tracking-[0.22em] text-slate-400">Betting Highlight</p>
-              <h3 className="mt-2 text-xl font-bold text-slate-900">1xBet, BetWinner, 22Bet</h3>
+              <p className="text-xs uppercase tracking-[0.22em] text-slate-400">Quick Access</p>
+              <h3 className="mt-2 text-xl font-bold text-slate-900">Deposit, Withdraw, Send Money</h3>
             </div>
             <ArrowRightLeft size={18} className="text-emerald-600" />
           </div>
-          <div className="mt-5 grid grid-cols-1 gap-3 md:grid-cols-3">
-            {bettingHighlights.map((item) => (
-              <div key={item.id} className="rounded-2xl border border-slate-200 bg-slate-50 p-4">
-                <div className="flex items-center gap-3">
-                  <ExchangeLogo src={item.logo} alt={item.name} size="md" />
+          <div className="mt-5 grid grid-cols-1 gap-3">
+            {quickActions.map((item) => {
+              const Icon = item.icon;
+              return (
+                <button
+                  key={item.href}
+                  type="button"
+                  onClick={() => router.push(item.href)}
+                  className="flex items-center justify-between rounded-2xl border border-slate-200 bg-slate-50 px-4 py-4 text-left transition hover:border-blue-300 hover:bg-white"
+                >
                   <div>
-                    <p className="font-semibold text-slate-900">{item.name}</p>
-                    <p className="text-xs text-slate-500">{item.badge}</p>
+                    <p className="font-semibold text-slate-900">{item.label}</p>
+                    <p className="mt-1 text-sm text-slate-500">{item.description}</p>
                   </div>
-                </div>
-              </div>
-            ))}
+                  <Icon size={20} className={item.accent} />
+                </button>
+              );
+            })}
           </div>
           <div className="mt-5 space-y-3 text-sm text-slate-600">
             <div className="flex items-center justify-between rounded-2xl bg-slate-50 px-4 py-3"><span>Available balance</span><span className="font-semibold text-slate-900">{money(stats.balance)}</span></div>
             <div className="flex items-center justify-between rounded-2xl bg-slate-50 px-4 py-3"><span>Bonus</span><span className="font-semibold text-slate-900">{money(stats.bonus)}</span></div>
-            <div className="flex items-center justify-between rounded-2xl bg-slate-50 px-4 py-3"><span>Charge</span><span className="font-semibold text-slate-900">From {exchangeConfig?.rateRules?.betting?.withdrawFee || 1.5}%</span></div>
+            <div className="flex items-center justify-between rounded-2xl bg-slate-50 px-4 py-3"><span>Transfer access</span><span className="font-semibold text-slate-900">All logged-in users</span></div>
           </div>
         </div>
       </div>
@@ -125,7 +160,7 @@ export default function UserDashboard() {
             </div>
             <span className="text-sm font-semibold text-slate-500">{stats.transactions} total</span>
           </div>
-          <div className="mt-6 grid h-44 grid-cols-7 gap-3 items-end">
+          <div className="mt-6 grid h-44 grid-cols-7 items-end gap-3">
             {(dailyTransactions || []).map((item) => (
               <div key={item.label} className="flex h-full flex-col items-center justify-end gap-2">
                 <div className="flex w-full items-end rounded-2xl bg-slate-100 px-1">
@@ -150,16 +185,39 @@ export default function UserDashboard() {
         </div>
       </div>
 
-      <div className="grid grid-cols-1 gap-5 xl:grid-cols-[1.7fr_0.95fr] fade-up">
+      <div className="grid grid-cols-1 gap-5 xl:grid-cols-[1.05fr_0.95fr] fade-up">
         <ReserveMethodsTable items={reserveSummary.methods || []} />
-        <GatewayRatesTable items={exchangeConfig.gatewayRates || []} />
+        <GatewayRatesTable title="Gateway Rate" items={exchangeConfig.gatewayRates || []} />
+      </div>
+
+      <div className="rounded-[1.85rem] border border-slate-200 bg-white p-5 shadow-sm fade-up sm:p-6">
+        <div className="flex items-center justify-between gap-3">
+          <div>
+            <p className="text-xs uppercase tracking-[0.22em] text-slate-400">Featured Platforms</p>
+            <h3 className="mt-2 text-xl font-bold text-slate-900">Beautiful logo showcase</h3>
+          </div>
+          <ArrowRightLeft size={18} className="text-emerald-600" />
+        </div>
+        <div className="mt-5 grid grid-cols-1 gap-3 md:grid-cols-3">
+          {bettingHighlights.map((item) => (
+            <div key={item.id} className="rounded-[1.5rem] border border-slate-200 bg-[linear-gradient(135deg,rgba(255,255,255,0.98),rgba(241,245,249,0.95))] p-4 shadow-[0_12px_28px_rgba(15,23,42,0.06)]">
+              <div className="flex items-center gap-3">
+                <ExchangeLogo src={item.logo} alt={item.name} size="lg" />
+                <div>
+                  <p className="font-semibold text-slate-900">{item.name}</p>
+                  <p className="text-xs text-slate-500">{item.badge}</p>
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
       </div>
 
       <div className="rounded-[1.75rem] border border-slate-200 bg-white p-5 shadow-sm fade-up sm:p-6">
         <div className="mb-4 flex items-center justify-between">
           <h3 className="text-lg font-bold text-slate-900">Recent Transactions</h3>
-          <button onClick={() => router.push("/dashboard/exchange")} className="inline-flex items-center gap-2 rounded-full bg-blue-600 px-4 py-2 text-sm font-semibold text-white">
-            <ArrowRightLeft size={15} /> New Exchange
+          <button onClick={() => router.push("/dashboard/deposit")} className="inline-flex items-center gap-2 rounded-full bg-blue-600 px-4 py-2 text-sm font-semibold text-white">
+            <ArrowDownCircle size={15} /> Deposit
           </button>
         </div>
         <div className="space-y-3">

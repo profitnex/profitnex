@@ -31,6 +31,7 @@ export async function ensureIndexes() {
   const promise = (async () => {
     const db = await getDb();
     await db.collection("users").createIndex({ email: 1 }, { unique: true, sparse: true });
+    await db.collection("users").createIndex({ publicUserId: 1 }, { unique: true, sparse: true });
     await db.collection("accounts").createIndex(
       { provider: 1, providerAccountId: 1 },
       { unique: true }
