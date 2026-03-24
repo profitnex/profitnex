@@ -54,6 +54,7 @@ async function bulkUpdateRoles({ ids, role }) {
   }
   return res.json();
 }
+
 async function createUser({ name, email, password, role }) {
   const res = await fetch(`/api/users`, {
     method: "POST",
@@ -63,6 +64,19 @@ async function createUser({ name, email, password, role }) {
   if (!res.ok) {
     const error = await res.json();
     throw new Error(error?.error || "Unable to create user.");
+  }
+  return res.json();
+}
+
+async function updateUserBalance({ id, balance, note }) {
+  const res = await fetch(`/api/users/${id}/balance`, {
+    method: "PATCH",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ balance, note }),
+  });
+  if (!res.ok) {
+    const error = await res.json();
+    throw new Error(error?.error || "Unable to update balance.");
   }
   return res.json();
 }
@@ -107,10 +121,19 @@ export default function AdminUsersPage() {
       queryClient.invalidateQueries({ queryKey: ["users"] });
     },
   });
+
   const createMutation = useMutation({
     mutationFn: createUser,
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["users"] });
+    },
+  });
+
+  const balanceMutation = useMutation({
+    mutationFn: updateUserBalance,
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["users"] });
+      queryClient.invalidateQueries({ queryKey: ["dashboard", "user"] });
     },
   });
 
@@ -171,10 +194,59 @@ export default function AdminUsersPage() {
     }
   };
 
+  const currentUser = data?.currentUser || {};
+
+  const handleEditBalance = async (user) => {
+    if (currentUser.role !== "admin") return;
+
+    const result = await Swal.fire({
+      title: "Edit Balance",
+      html: `
+        <input id="swal-balance" class="swal2-input" type="number" min="0" step="0.01" placeholder="Available balance" value="${Number(user.balance || 0)}">
+        <input id="swal-note" class="swal2-input" placeholder="Optional note">
+      `,
+      focusConfirm: false,
+      showCancelButton: true,
+      confirmButtonText: "Save",
+      preConfirm: () => {
+        const popup = Swal.getPopup();
+        const balance = Number(popup.querySelector("#swal-balance")?.value || 0);
+        const note = popup.querySelector("#swal-note")?.value?.trim() || "";
+
+        if (!Number.isFinite(balance) || balance < 0) {
+          Swal.showValidationMessage("Enter a valid balance.");
+          return null;
+        }
+
+        return { balance, note };
+      },
+    });
+
+    if (!result.isConfirmed || !result.value) {
+      return;
+    }
+
+    try {
+      await balanceMutation.mutateAsync({ id: user.id, ...result.value });
+      await Swal.fire({
+        title: "Balance updated",
+        text: `${user.name || user.email} balance is now ${result.value.balance}.`,
+        icon: "success",
+        confirmButtonText: "Done",
+      });
+    } catch (err) {
+      await Swal.fire({
+        title: "Update failed",
+        text: err?.message || "Unable to update balance.",
+        icon: "error",
+        confirmButtonText: "Ok",
+      });
+    }
+  };
+
   const stats = data?.stats || { active: 0, blocked: 0, pending: 0 };
   const items = data?.items || [];
   const meta = data?.meta || { page: 1, totalPages: 1, total: 0 };
-  const currentUser = data?.currentUser || {};
 
   const navItems = [
     { label: "Dashboard", href: "/admin", icon: TrendingUp },
@@ -214,7 +286,7 @@ export default function AdminUsersPage() {
         { label: "Audit Log", href: "/admin/users/audit" },
       ]}
     >
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4 fade-up">
+      <div className="grid grid-cols-1 gap-4 fade-up md:grid-cols-3">
         {[
           { label: "Active", value: stats.active },
           { label: "Blocked", value: stats.blocked },
@@ -296,9 +368,17 @@ export default function AdminUsersPage() {
                     <div>
                       <p className="font-semibold text-slate-900">{user.name || "Unnamed"}</p>
                       <p className="text-xs text-gray-400">{user.email}</p>
+                      <p className="text-xs text-slate-500">User ID: {user.publicUserId || "Not set"}</p>
                     </div>
                   </div>
                   <div className="flex items-center gap-3">
+                    <button
+                      onClick={() => handleEditBalance(user)}
+                      disabled={currentUser.role !== "admin"}
+                      className="text-xs font-semibold px-3 py-2 rounded-full border border-blue-200 text-blue-600 disabled:opacity-50"
+                    >
+                      Balance: {Number(user.balance || 0).toLocaleString("en-US", { maximumFractionDigits: 2 })}
+                    </button>
                     <span className={`text-xs font-semibold ${user.status === "active" ? "text-green-600" : "text-red-500"}`}>
                       {user.status}
                     </span>
@@ -347,16 +427,3 @@ export default function AdminUsersPage() {
     </DashboardLayout>
   );
 }
-
-
-
-
-
-
-
-
-
-
-
-
-

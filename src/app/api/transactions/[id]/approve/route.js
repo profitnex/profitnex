@@ -1,7 +1,8 @@
 import { NextResponse } from "next/server";
 import { ObjectId } from "mongodb";
 import { getToken } from "next-auth/jwt";
-import { getDb } from "@/lib/db";
+import { withTransaction } from "@/lib/db";
+import { approvePendingTransaction } from "@/lib/transactionApproval";
 
 function toObjectId(value) {
   try {
@@ -26,33 +27,35 @@ export async function POST(request, { params }) {
   const body = await request.json().catch(() => ({}));
   const note = body?.note?.trim() || "";
 
-  const db = await getDb();
-  const collection = db.collection("transactions");
-
-  const update = {
-    $set: {
-      status: "Completed",
-      approvedAt: new Date(),
-      updatedAt: new Date(),
-    },
-    $push: {
-      audit: {
-        action: "approved",
+  try {
+    await withTransaction(async ({ db, session }) =>
+      approvePendingTransaction({
+        db,
+        recordId,
         note,
-        by: {
-          id: token.id || null,
-          role: token.role || "admin",
-          email: token.email || null,
+        actor: {
+          id: token.id,
+          role: token.role,
+          email: token.email,
         },
-        at: new Date(),
-      },
-    },
-  };
+        session,
+      })
+    );
+  } catch (error) {
+    const message = error?.message || "Unable to approve transaction.";
+    if (
+      message === "Transaction not found or not pending." ||
+      message === "User does not have enough available balance." ||
+      message === "Sender does not have enough available balance." ||
+      message === "Send money request is missing user information." ||
+      message === "Sender or recipient account was not found." ||
+      message === "Transaction user is invalid." ||
+      message === "Transaction user not found."
+    ) {
+      return NextResponse.json({ error: message }, { status: 409 });
+    }
 
-  const result = await collection.updateOne({ _id: recordId, status: "Pending" }, update);
-
-  if (result.matchedCount === 0) {
-    return NextResponse.json({ error: "Transaction not found or not pending." }, { status: 409 });
+    return NextResponse.json({ error: message }, { status: 500 });
   }
 
   return NextResponse.json({ ok: true });

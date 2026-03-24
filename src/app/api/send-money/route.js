@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { ObjectId } from "mongodb";
 import { getToken } from "next-auth/jwt";
-import { ensureIndexes, getDb, withTransaction } from "@/lib/db";
+import { ensureIndexes, getDb } from "@/lib/db";
 
 function toObjectId(value) {
   try {
@@ -15,13 +15,12 @@ function createTransferReference() {
   return `TR-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`.toUpperCase();
 }
 
-async function executeTransfer({ db, senderId, recipientPublicUserId, amount, note, session }) {
+async function createTransferRequest({ db, senderId, recipientPublicUserId, amount, note }) {
   const users = db.collection("users");
-  const transactions = db.collection("transactions");
 
   const [sender, recipient] = await Promise.all([
-    users.findOne({ _id: senderId }, session ? { session } : undefined),
-    users.findOne({ publicUserId: recipientPublicUserId }, session ? { session } : undefined),
+    users.findOne({ _id: senderId }),
+    users.findOne({ publicUserId: recipientPublicUserId }),
   ]);
 
   if (!sender) {
@@ -44,65 +43,33 @@ async function executeTransfer({ db, senderId, recipientPublicUserId, amount, no
   const referenceId = createTransferReference();
   const now = new Date();
 
-  await Promise.all([
-    users.updateOne(
-      { _id: sender._id },
-      { $inc: { balance: -amount }, $set: { updatedAt: now } },
-      session ? { session } : undefined
-    ),
-    users.updateOne(
-      { _id: recipient._id },
-      { $inc: { balance: amount }, $set: { updatedAt: now } },
-      session ? { session } : undefined
-    ),
-    transactions.insertMany(
-      [
-        {
-          referenceId,
-          userId: sender._id,
-          category: "send_money",
-          direction: "send",
-          platform: "Send Money",
-          from: sender.publicUserId || sender.email || "Sender",
-          to: recipient.publicUserId,
-          localMethod: recipient.name || recipient.publicUserId,
-          amount,
-          currency: "USD",
-          rate: 1,
-          fee: 0,
-          receive: amount,
-          payoutNumber: recipient.publicUserId,
-          transactionId: referenceId,
-          note,
-          status: "Completed",
-          createdAt: now,
-          updatedAt: now,
-        },
-        {
-          referenceId: `${referenceId}-IN`,
-          userId: recipient._id,
-          category: "send_money",
-          direction: "receive",
-          platform: "Send Money",
-          from: sender.publicUserId || sender.email || "Sender",
-          to: recipient.publicUserId,
-          localMethod: sender.name || sender.publicUserId || "Sender",
-          amount,
-          currency: "USD",
-          rate: 1,
-          fee: 0,
-          receive: amount,
-          payoutNumber: sender.publicUserId || "",
-          transactionId: referenceId,
-          note: note || `Received from ${sender.publicUserId || sender.email || "user"}`,
-          status: "Completed",
-          createdAt: now,
-          updatedAt: now,
-        },
-      ],
-      session ? { session } : undefined
-    ),
-  ]);
+  await db.collection("transactions").insertOne({
+    referenceId,
+    userId: sender._id,
+    category: "send_money",
+    direction: "send",
+    platform: "Send Money",
+    from: sender.publicUserId || sender.email || "Sender",
+    to: recipient.publicUserId,
+    localMethod: recipient.name || recipient.publicUserId,
+    amount,
+    currency: "USD",
+    rate: 1,
+    fee: 0,
+    receive: amount,
+    payoutNumber: recipient.publicUserId,
+    transactionId: referenceId,
+    note,
+    status: "Pending",
+    sendMoneyMeta: {
+      senderUserId: sender._id.toString(),
+      recipientUserId: recipient._id.toString(),
+      recipientPublicUserId: recipient.publicUserId,
+      recipientName: recipient.name || "User",
+    },
+    createdAt: now,
+    updatedAt: now,
+  });
 
   return {
     referenceId,
@@ -138,40 +105,18 @@ export async function POST(request) {
   await ensureIndexes();
 
   try {
-    const result = await withTransaction(async ({ db, session }) => executeTransfer({
+    const db = await getDb();
+    const result = await createTransferRequest({
       db,
       senderId,
       recipientPublicUserId,
       amount,
       note,
-      session,
-    }));
+    });
 
     return NextResponse.json({ ok: true, ...result });
   } catch (error) {
     const message = error?.message || "Unable to send money.";
-    if (
-      message === "Sender account not found." ||
-      message === "Recipient user ID was not found." ||
-      message === "You cannot send money to your own account." ||
-      message === "Insufficient balance."
-    ) {
-      return NextResponse.json({ error: message }, { status: 400 });
-    }
-
-    try {
-      const db = await getDb();
-      const result = await executeTransfer({
-        db,
-        senderId,
-        recipientPublicUserId,
-        amount,
-        note,
-      });
-
-      return NextResponse.json({ ok: true, ...result });
-    } catch (fallbackError) {
-      return NextResponse.json({ error: fallbackError?.message || "Unable to send money." }, { status: 400 });
-    }
+    return NextResponse.json({ error: message }, { status: 400 });
   }
 }

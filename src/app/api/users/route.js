@@ -70,6 +70,8 @@ export async function GET(request) {
       email: user.email || "",
       role: user.role || "user",
       status: user.status || "active",
+      publicUserId: user.publicUserId || "",
+      balance: Number(user.balance || 0),
       createdAt: user.createdAt || null,
     })),
   });

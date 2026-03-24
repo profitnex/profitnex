@@ -194,7 +194,7 @@ export default function UserDashboard() {
         <div className="flex items-center justify-between gap-3">
           <div>
             <p className="text-xs uppercase tracking-[0.22em] text-slate-400">Featured Platforms</p>
-            <h3 className="mt-2 text-xl font-bold text-slate-900">Beautiful logo showcase</h3>
+            <h3 className="mt-2 text-xl font-bold text-slate-900">Our Verified Partner</h3>
           </div>
           <ArrowRightLeft size={18} className="text-emerald-600" />
         </div>

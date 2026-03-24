@@ -206,7 +206,7 @@ export async function GET(request) {
     },
     {
       title: "User Transfer",
-      description: "Send balance to any logged-in user instantly using their unique user ID.",
+      description: "Send balance request to any logged-in user with their unique user ID and wait for admin approval.",
       status: "Updated",
       image: "",
       ctaLabel: "Send Money",
@@ -332,3 +332,4 @@ export async function GET(request) {
     ],
   });
 }
+

@@ -33,8 +33,8 @@ export default function SendMoneyPage() {
       queryClient.invalidateQueries({ queryKey: ["dashboard", "user"] });
       queryClient.invalidateQueries({ queryKey: ["transactions"] });
       await Swal.fire({
-        title: "Money sent",
-        html: `Sent to <b>${response.recipientName}</b><br/>User ID: <b>${response.recipientPublicUserId}</b><br/>Reference: <b>${response.referenceId}</b>`,
+        title: "Request submitted",
+        html: `Recipient: <b>${response.recipientName}</b><br/>User ID: <b>${response.recipientPublicUserId}</b><br/>Reference: <b>${response.referenceId}</b><br/>This transfer will complete after admin approval.`,
         icon: "success",
       });
     },
@@ -77,7 +77,7 @@ export default function SendMoneyPage() {
         <form onSubmit={handleSubmit} className="premium-card rounded-[2rem] p-6">
           <p className="text-xs font-bold uppercase tracking-[0.22em] text-slate-400">Transfer form</p>
           <h2 className="mt-3 text-2xl font-black text-slate-900">Send balance to another user</h2>
-          <p className="mt-2 text-sm text-slate-600">Use the recipient user ID. The transfer is completed instantly after submission.</p>
+          <p className="mt-2 text-sm text-slate-600">Use the recipient user ID. The transfer request goes to admin, and balance moves only after approval.</p>
 
           <div className="mt-6 grid grid-cols-1 gap-4">
             <div>
@@ -117,7 +117,7 @@ export default function SendMoneyPage() {
             <div className="mt-4 space-y-3 text-sm text-slate-600">
               <div className="rounded-[1.2rem] border border-slate-100 bg-white/80 p-4">Enter the exact recipient user ID.</div>
               <div className="rounded-[1.2rem] border border-slate-100 bg-white/80 p-4">Add the amount you want to transfer from your available balance.</div>
-              <div className="rounded-[1.2rem] border border-slate-100 bg-white/80 p-4">After submit, both users will see the transfer in transactions.</div>
+              <div className="rounded-[1.2rem] border border-slate-100 bg-white/80 p-4">After submit, admin checks the balance and approves the request before the money is moved.</div>
             </div>
           </div>
         </div>
@@ -125,3 +125,4 @@ export default function SendMoneyPage() {
     </DashboardLayout>
   );
 }
+
