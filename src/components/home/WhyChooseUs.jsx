@@ -1,171 +1,174 @@
 "use client";
 
-import { motion } from "framer-motion";
-import {
-  ShieldCheck,
-  Globe,
-  TrendingUp,
-  Lock,
-  Sparkles,
-  BadgeCheck,
-  ArrowUpRight,
-} from "lucide-react";
+import { useEffect, useRef } from "react";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
 
-const features = [
+const cards = [
   {
-    id: 1,
-    title: "Agents Community",
-    desc: "A trusted operating flow built for active users, returning clients, and long-term payment confidence.",
-    icon: ShieldCheck,
-    className: "lg:col-span-7",
-  },
-  {
-    id: 2,
-    title: "Locally Adapted Payments",
-    desc: "Designed around local payment habits so the exchange path feels natural, fast, and easy to verify.",
-    icon: Globe,
-    className: "lg:col-span-5",
-  },
-  {
-    id: 3,
+    id: "markets",
     title: "Emerging Markets",
-    desc: "Built for users who need practical digital exchange access across fast-moving regions and real local methods.",
-    icon: TrendingUp,
-    className: "lg:col-span-4",
+    description:
+      "Profitnex opens access across fast-moving regions, helping users exchange with less friction across Asia, Africa & Latin America.",
+    rotation: -5,
   },
   {
-    id: 4,
-    title: "Advanced Security",
-    desc: "Strong operational review, proof-based transactions, and admin oversight help every exchange feel protected.",
-    icon: Lock,
-    className: "lg:col-span-4",
+    id: "payments",
+    title: "Local Payments",
+    description:
+      "The platform is shaped around familiar local rails so every exchange feels easier to understand, confirm, and complete.",
+    rotation: 4,
   },
   {
-    id: 5,
-    title: "Premium Experience",
-    desc: "A minimal interface, clear steps, and refined visual hierarchy make the product feel modern and trustworthy.",
-    icon: Sparkles,
-    className: "lg:col-span-4",
-  },
-  {
-    id: 6,
-    title: "Reliable Delivery",
-    desc: "A polished system for faster handling, cleaner approvals, and a more confident end-to-end exchange journey.",
-    icon: BadgeCheck,
-    className: "lg:col-span-12",
+    id: "security",
+    title: "Trusted Security",
+    description:
+      "Every step is designed for clear review, stronger confidence, and a more dependable transfer experience from start to finish.",
+    rotation: -3,
   },
 ];
 
-const container = {
-  hidden: {},
-  show: {
-    transition: {
-      staggerChildren: 0.08,
-    },
-  },
-};
-
-const item = {
-  hidden: { opacity: 0, y: 34 },
-  show: {
-    opacity: 1,
-    y: 0,
-    transition: {
-      duration: 0.55,
-      ease: "easeOut",
-    },
-  },
-};
-
-function FeatureCard({ feature }) {
-  const Icon = feature.icon;
-
-  return (
-    <motion.article
-      variants={item}
-      whileHover={{ y: -8 }}
-      className={`group relative overflow-hidden rounded-[2rem] border border-slate-200 bg-white p-6 shadow-[0_14px_40px_rgba(15,23,42,0.05)] transition-all duration-500 hover:border-slate-300 hover:shadow-[0_28px_70px_rgba(15,23,42,0.1)] ${feature.className}`}
-    >
-      <div className="absolute inset-0 bg-[linear-gradient(135deg,rgba(248,250,252,0.9),transparent_42%,rgba(241,245,249,0.75)_100%)] opacity-0 transition-opacity duration-500 group-hover:opacity-100" />
-      <div className="absolute -right-10 -top-10 h-28 w-28 rounded-full bg-slate-100 opacity-70 blur-2xl transition-transform duration-500 group-hover:scale-125" />
-      <div className="absolute right-6 top-6 text-slate-300 transition-all duration-500 group-hover:text-slate-500 group-hover:translate-x-1 group-hover:-translate-y-1">
-        <ArrowUpRight size={20} />
-      </div>
-
-      <div className="relative z-10 flex h-full flex-col justify-between">
-        <div>
-          <div className="flex h-14 w-14 items-center justify-center rounded-[1.35rem] border border-slate-200 bg-slate-50 text-slate-700 transition-all duration-500 group-hover:scale-105 group-hover:bg-white">
-            <Icon size={24} />
-          </div>
-
-          <h3 className="mt-6 max-w-[16ch] text-[1.7rem] font-semibold leading-tight text-slate-900">
-            {feature.title}
-          </h3>
-        </div>
-
-        <div className="mt-8">
-          <p className="max-w-[42ch] text-sm leading-7 text-slate-600">{feature.desc}</p>
-          <div className="mt-6 flex items-center gap-4">
-            <div className="h-px flex-1 bg-gradient-to-r from-slate-300 via-slate-200 to-transparent" />
-            <span className="text-[10px] font-bold uppercase tracking-[0.28em] text-slate-400">
-              Trusted
-            </span>
-          </div>
-        </div>
-      </div>
-    </motion.article>
-  );
-}
-
 export default function WhyChooseUs() {
+  const sectionRef = useRef(null);
+  const cardsRef = useRef([]);
+
+  useEffect(() => {
+    gsap.registerPlugin(ScrollTrigger);
+
+    const mm = gsap.matchMedia();
+    const nodes = cardsRef.current.filter(Boolean);
+
+    mm.add("(min-width: 1024px)", () => {
+      gsap.set(nodes, {
+        y: (index) => index * 28,
+        scale: (index) => 1 - index * 0.03,
+        opacity: (index) => 1 - index * 0.08,
+        rotation: (index) => cards[index]?.rotation ?? 0,
+        zIndex: (index) => nodes.length - index,
+        transformOrigin: "center center",
+      });
+
+      const timeline = gsap.timeline({
+        defaults: { ease: "power2.inOut" },
+        scrollTrigger: {
+          trigger: sectionRef.current,
+          pin: true,
+          scrub: true,
+          start: "top top",
+          end: "+=2000",
+          anticipatePin: 1,
+        },
+      });
+
+      nodes.slice(0, -1).forEach((card, index) => {
+        const nextCard = nodes[index + 1];
+        const remainingCards = nodes.slice(index + 1);
+
+        timeline
+          .to(
+            card,
+            {
+              y: "-100vh",
+              opacity: 0,
+              scale: 0.94,
+              duration: 1,
+            },
+            index === 0 ? 0 : ">-0.08"
+          )
+          .to(
+            remainingCards,
+            {
+              y: (itemIndex) => itemIndex * 16,
+              stagger: 0.08,
+              duration: 1,
+            },
+            "<"
+          )
+          .to(
+            nextCard,
+            {
+              scale: 1,
+              opacity: 1,
+              duration: 1,
+            },
+            "<"
+          );
+      });
+    });
+
+    return () => mm.revert();
+  }, []);
+
   return (
-    <section className="relative overflow-hidden bg-white py-20 lg:py-28">
-      <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-slate-200 to-transparent" />
-      <div className="pointer-events-none absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-slate-200 to-transparent" />
+    <section
+      ref={sectionRef}
+      className="relative overflow-hidden bg-white py-20 lg:min-h-screen lg:py-0"
+    >
+      <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,#ffffff_0%,#ffffff_100%)]" />
+      <div className="pointer-events-none absolute inset-0 opacity-60 [background-image:linear-gradient(rgba(226,232,240,0.8)_1px,transparent_1px),linear-gradient(90deg,rgba(226,232,240,0.8)_1px,transparent_1px)] [background-size:84px_84px]" />
 
-      <div className="relative mx-auto max-w-[1400px] px-4 sm:px-6 lg:px-8">
-        <div className="mx-auto max-w-3xl text-center">
-          <motion.p
-            initial={{ opacity: 0, y: 18 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            className="text-[10px] font-bold uppercase tracking-[0.38em] text-slate-500"
-          >
-            Why Us
-          </motion.p>
+      <div className="relative mx-auto flex min-h-screen max-w-[1440px] items-center px-4 sm:px-6 lg:px-8">
+        <div className="grid w-full gap-14 lg:grid-cols-[0.78fr_1.22fr] lg:items-center">
+          <div className="max-w-xl">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.42em] text-slate-400">
+              Why Profitnex
+            </p>
+            <h2 className="mt-5 text-4xl leading-[0.95] text-black sm:text-5xl lg:text-[5rem]">
+              Same stacked card motion, same clean white look.
+            </h2>
+            <p className="mt-6 max-w-[34rem] text-base leading-8 text-[#8f8a88] sm:text-lg">
+              The card model is now simplified to match the reference direction: white surface,
+              soft neutral border, red mark, large headline, and muted paragraph text.
+            </p>
+          </div>
 
-          <motion.h2
-            initial={{ opacity: 0, y: 24 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.05 }}
-            viewport={{ once: true }}
-            className="mt-5 font-antique text-4xl text-slate-900 sm:text-5xl lg:text-[4rem]"
-          >
-            Built To Feel Trusted
-          </motion.h2>
+          <div className="relative min-h-[420px] lg:min-h-[700px]">
+            <div className="hidden h-full lg:block">
+              {cards.map((card, index) => (
+                <article
+                  key={card.id}
+                  ref={(node) => {
+                    cardsRef.current[index] = node;
+                  }}
+                  className="absolute left-1/2 top-1/2 flex h-[540px] w-full max-w-[860px] -translate-x-1/2 -translate-y-1/2 flex-col justify-start rounded-[3.4rem] border border-slate-200 bg-white px-16 py-14 shadow-none"
+                >
+                  <div className="mb-14 flex h-[5.25rem] w-[3.5rem] flex-col overflow-hidden rounded-[999px] bg-[#ef0009]">
+                    <div className="h-1/2 w-full bg-[#ef0009]" />
+                    <div className="h-1/2 w-full bg-[#ffb4b8]" />
+                  </div>
 
-          <motion.p
-            initial={{ opacity: 0, y: 24 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.1 }}
-            viewport={{ once: true }}
-            className="mx-auto mt-5 max-w-2xl text-base leading-8 text-slate-600 sm:text-lg"
-          >
-            Clean structure, stronger motion, and a more balanced card composition designed to make the section feel premium.
-          </motion.p>
+                  <h3 className="max-w-[12ch] text-[4rem] leading-[0.92] font-medium tracking-[-0.05em] text-black">
+                    {card.title}
+                  </h3>
+
+                  <p className="mt-8 max-w-[28ch] text-[2rem] leading-[1.25] tracking-[-0.03em] text-[#9a9897]">
+                    {card.description}
+                  </p>
+                </article>
+              ))}
+            </div>
+
+            <div className="grid gap-5 lg:hidden">
+              {cards.map((card) => (
+                <article
+                  key={card.id}
+                  className="rounded-[2.4rem] border border-slate-200 bg-white px-7 py-8"
+                >
+                  <div className="mb-8 flex h-14 w-10 flex-col overflow-hidden rounded-[999px] bg-[#ef0009]">
+                    <div className="h-1/2 w-full bg-[#ef0009]" />
+                    <div className="h-1/2 w-full bg-[#ffb4b8]" />
+                  </div>
+                  <h3 className="max-w-[12ch] text-[2.5rem] leading-[0.95] tracking-[-0.05em] text-black">
+                    {card.title}
+                  </h3>
+                  <p className="mt-5 max-w-[24ch] text-xl leading-[1.35] tracking-[-0.03em] text-[#9a9897]">
+                    {card.description}
+                  </p>
+                </article>
+              ))}
+            </div>
+          </div>
         </div>
-
-        <motion.div
-          variants={container}
-          initial="hidden"
-          whileInView="show"
-          viewport={{ once: true, amount: 0.12 }}
-          className="mt-16 grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-12"
-        >
-          {features.map((feature) => (
-            <FeatureCard key={feature.id} feature={feature} />
-          ))}
-        </motion.div>
       </div>
     </section>
   );
