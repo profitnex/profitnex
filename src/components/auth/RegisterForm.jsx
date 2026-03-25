@@ -194,7 +194,7 @@ const RegisterForm = () => {
         </div>
 
         {/* Social Buttons */}
-        <div className="grid grid-cols-2 gap-4">
+        {/* <div className="grid grid-cols-2 gap-4">
           <button
             type="button"
             onClick={() => signIn("google", { callbackUrl: "/dashboard?welcome=1" })}
@@ -203,7 +203,7 @@ const RegisterForm = () => {
             <Chrome size={18} className="text-red-500" />
             <span>{"Google"}</span>
           </button>
-        </div>
+        </div> */}
 
         {/* Login Link */}
         <div className="mt-10 text-center">

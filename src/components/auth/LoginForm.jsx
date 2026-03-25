@@ -131,7 +131,7 @@ const LoginForm = () => {
         </div>
 
         {/* Social Buttons */}
-        <div className="grid grid-cols-2 gap-4">
+        {/* <div className="grid grid-cols-2 gap-4">
           <button
             type="button"
             onClick={() => signIn("google", { callbackUrl: "/dashboard?welcome=1" })}
@@ -140,7 +140,7 @@ const LoginForm = () => {
             <Chrome size={18} className="text-red-500" />
             <span>{"Google"}</span>
           </button>
-        </div>
+        </div> */}
 
         <div className="mt-10 text-center space-y-2">
           <p className="text-gray-500 text-sm">Need access? Contact support to get your account enabled.</p>
