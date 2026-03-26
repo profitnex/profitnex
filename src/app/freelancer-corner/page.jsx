@@ -9,7 +9,7 @@ import { DEFAULT_DASHBOARD_SETTINGS } from "@/lib/exchangeDefaults";
 export default function FreelancerCornerPage() {
   const supportLinks = DEFAULT_DASHBOARD_SETTINGS?.supportLinks || [];
   const telegram = supportLinks.find((l) => l.label?.toLowerCase() === "telegram") || {
-    value: "@icash_support",
+    value: "@profitnix_support",
     href: "https://t.me/icash_support",
   };
   const whatsapp = supportLinks.find((l) => l.label?.toLowerCase() === "whatsapp") || {
@@ -71,7 +71,7 @@ export default function FreelancerCornerPage() {
             </div>
 
             <h1 className="mt-6 text-4xl md:text-6xl font-black tracking-tight text-slate-950">
-              Freelancers der jnno <span className="text-[#df1620]">exciting kisu</span> samne ashbe
+              Some <span className="text-[#df1620]">exciting offers</span> are coming soon for the freelancers!
             </h1>
 
             <p className="mt-5 max-w-2xl text-lg text-slate-600 leading-relaxed">

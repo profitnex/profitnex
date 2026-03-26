@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 import { useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
@@ -15,8 +15,8 @@ const Navbar = () => {
 
   const navLinks = [
     { name: "Home", href: "/" },
-    { name: "Deposit", href: "/dashboard/deposit" },
-    { name: "Rates", href: "/dashboard/rates" },
+    { name: "Deposit", href: "/deposit" },
+    { name: "Rates", href: "/rates" },
     { name: "Freelancer Corner", href: "/freelancer-corner" },
     { name: "Contact", href: "/contact" },
   ];
@@ -34,14 +34,14 @@ const Navbar = () => {
             <Link href="/" className="inline-flex items-center gap-3">
               <Image
                 src="/profitnix3.png"
-                alt="Profitnex"
+                alt="Profitnix"
                 width={140}
                 height={140}
                 className="h-full w-full rounded-2xl object-cover"
                 priority
               />
               {/* <div className="flex flex-col leading-none">
-                <span className="text-xl font-bold tracking-[-0.04em] text-slate-950">Profitnex</span>
+                <span className="text-xl font-bold tracking-[-0.04em] text-slate-950">Profitnix</span>
                 <span className="mt-1 text-[11px] uppercase tracking-[0.28em] text-slate-400">
                   Exchange Platform
                 </span>

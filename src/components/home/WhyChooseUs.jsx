@@ -9,7 +9,7 @@ const cards = [
     id: "markets",
     title: "Emerging Markets",
     description:
-      "Profitnex opens access across fast-moving regions, helping users exchange with less friction across Asia, Africa & Latin America.",
+      "Profitnix opens access across fast-moving regions, helping users exchange with less friction across Asia, Africa & Latin America.",
     rotation: -5,
   },
   {
@@ -111,7 +111,7 @@ export default function WhyChooseUs() {
         <div className="grid w-full gap-14 lg:grid-cols-[0.78fr_1.22fr] lg:items-center">
           <div className="max-w-xl">
             <p className="text-[11px] font-semibold uppercase tracking-[0.42em] text-slate-400">
-              Why Profitnex
+              Why Profitnix
             </p>
             <h2 className="mt-5 text-4xl leading-[0.95] text-black sm:text-5xl lg:text-[5rem]">
               Same stacked card motion, same clean white look.

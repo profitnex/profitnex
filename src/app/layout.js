@@ -20,34 +20,34 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata = {
-  metadataBase: new URL("https://profitnex.com"),
+  metadataBase: new URL("https://profitnix.com"),
   title: {
-    default: "Profitnex",
-    template: "%s | Profitnex",
+    default: "Profitnix",
+    template: "%s | Profitnix",
   },
   description:
-    "Profitnex is a fast and secure digital exchange platform for local payments, reserve updates, and trusted transfer handling which is also a platform of icash.one.",
+    "Profitnix is a fast and secure digital exchange platform for local payments, reserve updates, and trusted transfer handling which is also a platform of icash.one.",
   icons: {
     icon: "/web-logo.jpg",
     shortcut: "/web-logo.jpg",
     apple: "/web-logo.jpg",
   },
   openGraph: {
-    title: "Profitnex",
+    title: "Profitnix",
     description:
-      "Profitnex is a fast and secure digital exchange platform for local payments, reserve updates, and trusted transfer handling.",
-    url: "https://profitnex.com",
-    siteName: "Profitnex",
+      "Profitnix is a fast and secure digital exchange platform for local payments, reserve updates, and trusted transfer handling.",
+    url: "https://profitnix.com",
+    siteName: "Profitnix",
     type: "website",
     images: [ {
-      url: "https://profitnex.com/og-image.jpg",
+      url: "https://profitnix.com/og-image.jpg",
       width: 1200,
       height: 630,
     } ],
     },
   twitter: {
     card: "summary_large_image",
-    title: "Profitnex",
+    title: "Profitnix - Fast and Secure Digital Exchange Platform for Local Payments",
   },
 };
 

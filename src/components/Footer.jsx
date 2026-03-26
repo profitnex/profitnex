@@ -1,150 +1,200 @@
 "use client";
-import { motion } from "framer-motion";
-import { 
-  Facebook, 
-  Twitter, 
-  Instagram, 
-  Send, 
-  Mail, 
-  Phone, 
-  MapPin, 
-  ArrowUpRight, 
-  ShieldCheck, 
-  Zap 
-} from "lucide-react";
-import Link from "next/link";
 
-const Footer = () => {
+import Link from "next/link";
+import {
+  ArrowUpRight,
+  BadgeCheck,
+  Headphones,
+  Mail,
+  MapPin,
+  Phone,
+  Send,
+  ShieldCheck,
+} from "lucide-react";
+import { DEFAULT_DASHBOARD_SETTINGS } from "@/lib/exchangeDefaults";
+import Image from "next/image";
+
+const quickLinks = [
+  { label: "Home", href: "/" },
+  { label: "Exchange", href: "/exchange" },
+  { label: "Rates", href: "/rates" },
+  { label: "Freelancer Corner", href: "/freelancer-corner" },
+  { label: "Contact", href: "/contact" },
+];
+
+const legalLinks = [
+  { label: "Terms & Conditions", href: "/terms" },
+  { label: "Privacy Policy", href: "/privacy" },
+  { label: "AML & KYC Policy", href: "/aml-kyc-policy" },
+  { label: "Refund Policy", href: "/refund-policy" },
+];
+
+const supportLinks = DEFAULT_DASHBOARD_SETTINGS?.supportLinks || [];
+const telegram = supportLinks.find((item) => item.label?.toLowerCase() === "telegram");
+const whatsapp = supportLinks.find((item) => item.label?.toLowerCase() === "whatsapp");
+const email = supportLinks.find((item) => item.label?.toLowerCase() === "email");
+
+export default function Footer() {
   const currentYear = new Date().getFullYear();
 
   return (
-    <footer className="bg-gray-950 text-white pt-20 pb-10 overflow-hidden">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        
-        {/* Main Footer Content */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-12 mb-16">
+    <footer className="relative overflow-hidden border-t border-rose-100 bg-[linear-gradient(180deg,#fff5f5_0%,#ffffff_38%,#fff8f8_100%)] text-slate-900">
+      <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#df1620]/60 to-transparent" />
+      <div className="absolute left-0 top-0 h-64 w-64 rounded-full bg-[#df1620]/10 blur-3xl" />
+      <div className="absolute bottom-0 right-0 h-72 w-72 rounded-full bg-rose-200/40 blur-3xl" />
+
+      <div className="relative mx-auto max-w-7xl px-4 pb-8 pt-16 sm:px-6 lg:px-8">
+        <div className="grid gap-8 lg:grid-cols-[1.3fr_0.9fr_0.9fr_1fr]">
+          <div className="rounded-[2rem] border border-white/80 bg-white/85 p-7 shadow-[0_24px_60px_rgba(15,23,42,0.08)] backdrop-blur">
+            <div className="inline-flex items-center gap-3 rounded-full border border-rose-100 bg-rose-50 px-4 py-2 text-xs font-bold uppercase tracking-[0.24em] text-[#df1620]">
+              <BadgeCheck size={15} />
+              Verified Exchange Platform
+            </div>
+            <div className="flex-shrink-0 flex items-center">
+            <Link href="/" className=" items-center gap-3">
+              <Image
+                src="/profitnix3.png"
+                alt="Profitnix"
+                width={140}
+                height={140}
+                className="h-full w-full rounded-2xl object-cover"
+                priority
+              />
           
-          {/* Column 1: Brand & About */}
-          <div className="space-y-6">
-            <Link href="/" className="text-3xl font-black text-white tracking-tighter">
-              {"Exonpay"}
             </Link>
-            <p className="text-gray-400 text-sm leading-relaxed">
-              {"The most trusted digital currency exchange platform in Bangladesh. Fast, secure, and reliable service since 2023."}
+          </div>
+            <p className="mt-4 max-w-md text-sm leading-7 text-slate-600">
+              Profitnix delivers secure exchange handling, local payout support, and guided compliance for customers who need fast and reliable transaction service.
             </p>
-            <div className="flex items-center gap-4">
-              <a href="#" className="w-10 h-10 rounded-xl bg-white/5 flex items-center justify-center hover:bg-blue-600 transition-all group">
-                <Facebook size={18} className="text-gray-400 group-hover:text-white" />
+
+            <div className="mt-6 grid gap-3 sm:grid-cols-2">
+              <a
+                href={telegram?.href || "https://t.me/icash_support"}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex items-center justify-between rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm font-semibold text-slate-700 transition hover:border-rose-200 hover:text-[#df1620]"
+              >
+                <span className="flex items-center gap-2">
+                  <Send size={16} className="text-[#df1620]" />
+                  Telegram
+                </span>
+                <ArrowUpRight size={16} />
               </a>
-              <a href="#" className="w-10 h-10 rounded-xl bg-white/5 flex items-center justify-center hover:bg-blue-600 transition-all group">
-                <Send size={18} className="text-gray-400 group-hover:text-white" />
-              </a>
-              <a href="#" className="w-10 h-10 rounded-xl bg-white/5 flex items-center justify-center hover:bg-blue-600 transition-all group">
-                <Twitter size={18} className="text-gray-400 group-hover:text-white" />
+              <a
+                href={whatsapp?.href || "https://wa.me/8801711000000"}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex items-center justify-between rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm font-semibold text-slate-700 transition hover:border-rose-200 hover:text-[#df1620]"
+              >
+                <span className="flex items-center gap-2">
+                  <Headphones size={16} className="text-[#df1620]" />
+                  Live Support
+                </span>
+                <ArrowUpRight size={16} />
               </a>
             </div>
           </div>
 
-          {/* Column 2: Quick Links */}
           <div>
-            <h4 className="text-lg font-bold mb-8">{"Quick Links"}</h4>
-            <ul className="space-y-4">
-              {["Home", "Exchange", "Rates", "Blog", "Contact", "FAQ"].map((link) => (
-                <li key={link}>
-                  <Link 
-                    href={link === "Home" ? "/" : `/${link.toLowerCase()}`}
-                    className="text-gray-400 hover:text-blue-500 text-sm flex items-center gap-2 group transition-all"
+            <p className="text-sm font-black uppercase tracking-[0.22em] text-slate-500">Navigation</p>
+            <ul className="mt-6 space-y-4">
+              {quickLinks.map((link) => (
+                <li key={link.href}>
+                  <Link
+                    href={link.href}
+                    className="inline-flex items-center gap-2 text-sm font-semibold text-slate-600 transition hover:text-[#df1620]"
                   >
-                    <ArrowUpRight size={14} className="opacity-0 group-hover:opacity-100 -translate-x-2 group-hover:translate-x-0 transition-all" />
-                    {link}
+                    <ArrowUpRight size={15} className="text-[#df1620]" />
+                    {link.label}
                   </Link>
                 </li>
               ))}
             </ul>
           </div>
 
-          {/* Column 3: Services & Support */}
           <div>
-            <h4 className="text-lg font-bold mb-8">{"Support & Legal"}</h4>
-            <ul className="space-y-4">
-              {["Terms of Service", "Privacy Policy", "Anti-Fraud Policy", "Fees & Limits", "Kyc Verification"].map((link) => (
-                <li key={link}>
-                  <Link 
-                    href="#" 
-                    className="text-gray-400 hover:text-blue-500 text-sm transition-all"
+            <p className="text-sm font-black uppercase tracking-[0.22em] text-slate-500">Legal</p>
+            <ul className="mt-6 space-y-4">
+              {legalLinks.map((link) => (
+                <li key={link.href}>
+                  <Link
+                    href={link.href}
+                    className="inline-flex items-center gap-2 text-sm font-semibold text-slate-600 transition hover:text-[#df1620]"
                   >
-                    {link}
+                    <ShieldCheck size={15} className="text-[#df1620]" />
+                    {link.label}
                   </Link>
                 </li>
               ))}
             </ul>
           </div>
 
-          {/* Column 4: Contact Info */}
           <div>
-            <h4 className="text-lg font-bold mb-8">{"Contact Info"}</h4>
-            <ul className="space-y-6">
-              <li className="flex items-start gap-4">
-                <div className="w-10 h-10 rounded-xl bg-blue-600/10 flex items-center justify-center shrink-0 border border-blue-600/20">
-                  <Mail size={18} className="text-blue-500" />
+            <p className="text-sm font-black uppercase tracking-[0.22em] text-slate-500">Contact</p>
+            <div className="mt-6 space-y-4">
+              <div className="rounded-[1.5rem] border border-slate-200 bg-white/90 p-4">
+                <div className="flex items-start gap-3">
+                  <div className="mt-1 rounded-xl bg-rose-50 p-2 text-[#df1620]">
+                    <Mail size={16} />
+                  </div>
+                  <div>
+                    <p className="text-xs font-bold uppercase tracking-[0.18em] text-slate-400">Email</p>
+                    <a
+                      href={email?.href || "mailto:support@icash.one"}
+                      className="mt-1 block text-sm font-semibold text-slate-700 hover:text-[#df1620]"
+                    >
+                      {email?.value || "support@icash.one"}
+                    </a>
+                  </div>
                 </div>
-                <div className="text-sm">
-                  <p className="text-gray-500 font-bold uppercase text-[10px] tracking-widest mb-1">{"Email Us"}</p>
-                  <p className="text-gray-300">{"support@exonpay.com"}</p>
-                </div>
-              </li>
-              <li className="flex items-start gap-4">
-                <div className="w-10 h-10 rounded-xl bg-green-600/10 flex items-center justify-center shrink-0 border border-green-600/20">
-                  <Phone size={18} className="text-green-500" />
-                </div>
-                <div className="text-sm">
-                  <p className="text-gray-500 font-bold uppercase text-[10px] tracking-widest mb-1">{"Call Center"}</p>
-                  <p className="text-gray-300">{"09612-000000"}</p>
-                </div>
-              </li>
-              <li className="flex items-start gap-4">
-                <div className="w-10 h-10 rounded-xl bg-purple-600/10 flex items-center justify-center shrink-0 border border-purple-600/20">
-                  <MapPin size={18} className="text-purple-500" />
-                </div>
-                <div className="text-sm">
-                  <p className="text-gray-500 font-bold uppercase text-[10px] tracking-widest mb-1">{"Office Address"}</p>
-                  <p className="text-gray-300 leading-relaxed">{"Gulshan-2, Dhaka, Bangladesh"}</p>
-                </div>
-              </li>
-            </ul>
-          </div>
+              </div>
 
+              <div className="rounded-[1.5rem] border border-slate-200 bg-white/90 p-4">
+                <div className="flex items-start gap-3">
+                  <div className="mt-1 rounded-xl bg-rose-50 p-2 text-[#df1620]">
+                    <Phone size={16} />
+                  </div>
+                  <div>
+                    <p className="text-xs font-bold uppercase tracking-[0.18em] text-slate-400">WhatsApp</p>
+                    <a
+                      href={whatsapp?.href || "https://wa.me/8801711000000"}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="mt-1 block text-sm font-semibold text-slate-700 hover:text-[#df1620]"
+                    >
+                      {whatsapp?.value || "+880 1711-000000"}
+                    </a>
+                  </div>
+                </div>
+              </div>
+
+              <div className="rounded-[1.5rem] border border-slate-200 bg-white/90 p-4">
+                <div className="flex items-start gap-3">
+                  <div className="mt-1 rounded-xl bg-rose-50 p-2 text-[#df1620]">
+                    <MapPin size={16} />
+                  </div>
+                  <div>
+                    <p className="text-xs font-bold uppercase tracking-[0.18em] text-slate-400">Office</p>
+                    <p className="mt-1 text-sm font-semibold leading-6 text-slate-700">
+                      Level 4, Financial Center, Gulshan-2, Dhaka 1212, Bangladesh
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
         </div>
 
-        {/* Divider */}
-        <div className="h-px bg-white/5 w-full mb-10"></div>
-
-        {/* Bottom Bar */}
-        <div className="flex flex-col md:flex-row items-center justify-between gap-6">
-          <div className="flex items-center gap-6 text-xs font-bold uppercase tracking-widest text-gray-500">
-            <div className="flex items-center gap-2">
-              <ShieldCheck size={16} className="text-blue-500" />
-              <span>{"SSL Secure"}</span>
-            </div>
-            <div className="flex items-center gap-2">
-              <Zap size={16} className="text-yellow-500" />
-              <span>{"Instant Payout"}</span>
-            </div>
-          </div>
-
-          <p className="text-gray-500 text-xs">
-            {"©"} {currentYear} <span className="text-gray-300">{"Exonpay"}</span>{". All Rights Reserved."}
+        <div className="mt-10 flex flex-col gap-4 border-t border-rose-100 pt-6 text-sm text-slate-500 md:flex-row md:items-center md:justify-between">
+          <p>
+            © {currentYear} <span className="font-bold text-slate-700">Profitnix</span>. All rights reserved.
           </p>
-
-          <div className="flex items-center gap-2">
-             <div className="h-2 w-2 bg-green-500 rounded-full animate-pulse"></div>
-             <span className="text-[10px] font-black text-gray-400 uppercase tracking-widest">{"System Status: Online"}</span>
+          <div className="flex items-center gap-3">
+            <span className="inline-flex h-2.5 w-2.5 rounded-full bg-emerald-500 shadow-[0_0_18px_rgba(16,185,129,0.5)]" />
+            <span className="text-xs font-bold uppercase tracking-[0.22em] text-slate-500">System status: Operational</span>
           </div>
         </div>
-
       </div>
     </footer>
   );
-};
-
-export default Footer;
+}

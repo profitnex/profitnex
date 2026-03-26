@@ -34,11 +34,11 @@ export default function HomeContent() {
       <Hero />
       <HomePromoSection content={data.content} />
       
-   
+     <HomeAcceptedSection payoutMethods={data.payoutMethods} exchangeCategories={data.exchangeCategories} />
   
       <HowItWorks />
       <WhyChooseUs />
-  <HomeAcceptedSection payoutMethods={data.payoutMethods} exchangeCategories={data.exchangeCategories} />
+
       <HomeRateReserveSection reserveBoard={data.reserveBoard} gatewayBoard={data.gatewayBoard} />
       <Testimonials />
       <Faq />

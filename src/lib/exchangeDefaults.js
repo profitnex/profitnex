@@ -13,8 +13,8 @@ export const DEFAULT_DASHBOARD_SETTINGS = {
     verifiedMessage: "We are Bangladesh's only i.cash.one verified partner.",
     sponsorTitle: "Sponsored by",
     sponsorDescription:
-      "Profitnex is a platform in Bangladesh. We are Bangladesh's only i.cash.one verified partner, and every deposit with us gets a 2.5% bonus with fast reserve release and trusted local payout support.",
-    introTitle: "Profitnex is a platform in Bangladesh",
+      "Profitnix is a platform in Bangladesh. We are Bangladesh's only i.cash.one verified partner, and every deposit with us gets a 2.5% bonus with fast reserve release and trusted local payout support.",
+    introTitle: "Profitnix is a platform in Bangladesh",
     introDescription:
       "Daily transactions, reserve, live rate, bonus, and support are managed from one verified exchange panel.",
   },

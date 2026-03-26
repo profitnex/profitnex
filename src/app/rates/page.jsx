@@ -1,5 +1,6 @@
+import LiveRates from "@/components/home/LiveRates";
 import { redirect } from "next/navigation";
 
 export default function Page() {
-  redirect("/dashboard/rates");
+  return <LiveRates />;
 }

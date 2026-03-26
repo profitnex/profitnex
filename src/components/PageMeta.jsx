@@ -13,11 +13,11 @@ function formatSegment(segment) {
 
 function getPageTitle(pathname) {
   if (!pathname || pathname === "/") {
-    return "Profitnex";
+    return "Profitnix";
   }
 
   const segments = pathname.split("/").filter(Boolean).map(formatSegment);
-  return `${segments.join(" / ")} | Profitnex`;
+  return `${segments.join(" / ")} | Profitnix`;
 }
 
 export default function PageMeta() {
@@ -37,7 +37,7 @@ export default function PageMeta() {
 
     description.setAttribute(
       "content",
-      "Profitnex provides secure exchange, local payment support, and fast transaction handling across every page."
+      "Profitnix provides secure exchange, local payment support, and fast transaction handling across every page."
     );
   }, [pathname]);
 
