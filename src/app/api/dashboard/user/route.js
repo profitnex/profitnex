@@ -95,11 +95,12 @@ function mergeSettings(payload = {}) {
 
 export async function GET(request) {
   const token = await getToken({ req: request });
-  if (!token?.id) {
+  const rawUserId = token?.id || token?.sub;
+  if (!rawUserId) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
-  const userId = toObjectId(token.id);
+  const userId = toObjectId(rawUserId);
   if (!userId) {
     return NextResponse.json({ error: "Invalid user" }, { status: 400 });
   }

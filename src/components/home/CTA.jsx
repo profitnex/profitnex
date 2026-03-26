@@ -42,7 +42,7 @@ const CTA = () => {
                   </motion.button>
                 </Link>
                 
-                <Link href="/dashboard/support">
+                <Link href="/contact">
                   <button className="border-2 border-white/30 text-white px-8 py-4 rounded-2xl font-bold text-lg hover:bg-white/10 transition-all">
                     Contact Support
                   </button>
@@ -72,7 +72,7 @@ const CTA = () => {
 
               <div className="hidden sm:flex items-center justify-center p-6 border-2 border-dashed border-white/20 rounded-3xl">
                 <p className="text-blue-100 text-xs text-center font-medium italic">
-                  "The best rates I've found so far!"
+                  {"The best rates I've found so far!"}
                 </p>
               </div>
             </div>

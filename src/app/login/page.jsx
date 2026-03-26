@@ -1,9 +1,9 @@
 "use client";
 import Link from "next/link";
+import { Suspense, useEffect, useState } from "react";
 import { ShieldCheck, Zap, ChevronLeft } from "lucide-react";
 import LoginForm from "@/components/auth/LoginForm";
 import Lottie from "lottie-react";
-import { useEffect, useState } from "react";
 // আপনার নতুন JSON ফাইলটি ইমপোর্ট করুন
 import moneyAnim from "../../../public/Money.json"; 
 
@@ -95,7 +95,9 @@ export default function LoginPage() {
            <Link href="/" className="text-sm font-bold text-gray-400">{"Back"}</Link>
         </div>
 
-        <LoginForm />
+        <Suspense fallback={<div className="min-h-[420px]" />}>
+          <LoginForm />
+        </Suspense>
       </section>
 
     </main>

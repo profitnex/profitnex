@@ -17,7 +17,7 @@ const helpOptions = [
     desc: "Open the support desk to get account help, exchange guidance, and fast issue resolution from our team.",
     icon: <BookOpen size={28} className="text-blue-600" />,
     action: "Open Support",
-    link: "/dashboard/support"
+    link: "/contact"
   },
   {
     id: 2,
@@ -33,7 +33,7 @@ const helpOptions = [
     desc: "Facing issues with your transaction or account? Contact our technical experts directly.",
     icon: <LifeBuoy size={28} className="text-green-600" />,
     action: "Open a Ticket",
-    link: "/dashboard/support"
+    link: "/contact"
   }
 ];
 

@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 import { useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
@@ -17,7 +17,8 @@ const Navbar = () => {
     { name: "Home", href: "/" },
     { name: "Deposit", href: "/dashboard/deposit" },
     { name: "Rates", href: "/dashboard/rates" },
-    { name: "Contact", href: "/dashboard/support" },
+    { name: "Freelancer Corner", href: "/freelancer-corner" },
+    { name: "Contact", href: "/contact" },
   ];
 
   const activeClass =

@@ -3,14 +3,16 @@ import { useState } from "react";
 import { motion } from "framer-motion";
 import { Mail, Lock, Eye, EyeOff, ArrowRight, ShieldCheck, Chrome } from "lucide-react";
 import Link from "next/link";
-import { getSession, signIn } from "next-auth/react";
-import { useRouter } from "next/navigation";
+import { signIn } from "next-auth/react";
+import { useSearchParams } from "next/navigation";
 import Swal from "sweetalert2";
 
 const LoginForm = () => {
   const [showPassword, setShowPassword] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const router = useRouter();
+  const [rememberMe, setRememberMe] = useState(false);
+  const searchParams = useSearchParams();
+  const from = searchParams?.get("from");
 
   const handleSubmit = async (event) => {
     event.preventDefault();
@@ -22,27 +24,69 @@ const LoginForm = () => {
       return;
     }
 
-    setIsSubmitting(true);
-    const result = await signIn("credentials", {
-      email,
-      password,
-      redirect: false,
-    });
-    if (result?.ok) {
-      const session = await getSession();
-      const role = session?.user?.role || "user";
-      const destination =
-        role === "admin" ? "/admin?welcome=1" : role === "manager" ? "/manager?welcome=1" : "/dashboard?welcome=1";
-      router.push(destination);
-    } else if (result?.error) {
+    if (!rememberMe) {
       await Swal.fire({
-        title: "Login failed",
-        text: "Invalid email or password.",
-        icon: "error",
-        confirmButtonText: "Try again",
+        title: "Action required",
+        text: "Please enable 'Keep me logged in' to continue.",
+        icon: "warning",
+        confirmButtonText: "Ok",
       });
+      return;
     }
-    setIsSubmitting(false);
+
+    setIsSubmitting(true);
+    try {
+      // Provide clearer UX when the email is not registered.
+      const existsRes = await fetch("/api/auth/email-exists", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email }),
+      });
+
+      if (!existsRes.ok) {
+        if (existsRes.status === 404) {
+          await Swal.fire({
+            title: "Email not registered",
+            text: "This email does not exist in our system. Please use Register or try Forgot Password.",
+            icon: "warning",
+            confirmButtonText: "Ok",
+          });
+          return;
+        }
+
+        await Swal.fire({
+          title: "Login failed",
+          text: "Unable to validate email. Please try again.",
+          icon: "error",
+          confirmButtonText: "Try again",
+        });
+        return;
+      }
+
+      const result = await signIn("credentials", {
+        email,
+        password,
+        remember: rememberMe,
+        redirect: false,
+      });
+
+      if (result?.ok) {
+        // Wait a moment for the next-auth cookie to be written, then do a full navigation.
+        // This prevents auth middleware from briefly seeing no token.
+        const destination = from || "/dashboard?welcome=1";
+        await new Promise((r) => setTimeout(r, 300));
+        window.location.href = destination;
+      } else if (result?.error) {
+        await Swal.fire({
+          title: "Login failed",
+          text: "Invalid password. Please try again.",
+          icon: "error",
+          confirmButtonText: "Try again",
+        });
+      }
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
@@ -106,7 +150,13 @@ const LoginForm = () => {
 
           {/* Remember Me */}
           <div className="flex items-center gap-3 px-1">
-            <input type="checkbox" id="remember" className="w-4 h-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500" />
+            <input
+              type="checkbox"
+              id="remember"
+              checked={rememberMe}
+              onChange={(e) => setRememberMe(e.target.checked)}
+              className="w-4 h-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500"
+            />
             <label htmlFor="remember" className="text-sm font-medium text-gray-500 cursor-pointer">
               {"Keep me logged in"}
             </label>
@@ -144,7 +194,7 @@ const LoginForm = () => {
 
         <div className="mt-10 text-center space-y-2">
           <p className="text-gray-500 text-sm">Need access? Contact support to get your account enabled.</p>
-          <Link href="/dashboard/support" className="text-blue-600 font-bold hover:underline text-sm">
+          <Link href="/contact" className="text-blue-600 font-bold hover:underline text-sm">
             {"Contact Support"}
           </Link>
         </div>

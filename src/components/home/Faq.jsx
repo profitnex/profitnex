@@ -2,6 +2,7 @@
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Plus, Minus, HelpCircle } from "lucide-react";
+import Link from "next/link";
 
 const faqData = [
   {
@@ -65,7 +66,7 @@ const Faq = () => {
                 <span className="text-blue-600">We’ve Got Answers.</span>
               </h2>
               <p className="text-gray-500 text-lg mb-8 leading-relaxed">
-                If you can't find the answer you're looking for, feel free to reach out to our support team anytime.
+                {"If you can't find the answer you're looking for, feel free to reach out to our support team anytime."}
               </p>
               
               <div className="bg-white p-6 rounded-3xl border border-gray-100 shadow-sm flex items-center space-x-4">
@@ -75,7 +76,9 @@ const Faq = () => {
                 <div>
                   <h4 className="font-bold text-gray-800">Still have questions?</h4>
                   <p className="text-sm text-gray-500">Our team is ready to help you 24/7.</p>
-                  <button className="text-blue-600 font-bold text-sm hover:underline mt-1">Contact Support →</button>
+                  <Link href="/contact" className="block w-fit">
+                    <button className="text-blue-600 font-bold text-sm hover:underline mt-1">Contact Support →</button>
+                  </Link>
                 </div>
               </div>
             </motion.div>

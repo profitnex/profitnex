@@ -4,45 +4,59 @@ import {
   MessageCircle, 
   Send, 
   Mail, 
-  MapPin, 
+  MapPin,
   Phone,
   ArrowRight
 } from "lucide-react";
+import { DEFAULT_DASHBOARD_SETTINGS } from "@/lib/exchangeDefaults";
 
-const contactMethods = [
-  {
-    id: 1,
-    title: "WhatsApp Support",
-    desc: "Fastest way to get help with your transaction.",
-    value: "+880 1700-000000",
-    icon: <MessageCircle size={28} className="text-green-600" />,
-    bgColor: "bg-green-50",
-    action: "Chat Now",
-    link: "https://wa.me/8801700000000"
-  },
-  {
-    id: 2,
-    title: "Telegram Support",
-    desc: "Join our official support channel for updates.",
-    value: "@exonpay_support",
-    icon: <Send size={28} className="text-blue-500" />,
-    bgColor: "bg-blue-50",
-    action: "Join Channel",
-    link: "https://t.me/exonpay"
-  },
-  {
-    id: 3,
-    title: "Official Email",
-    desc: "For business inquiries and partnership deals.",
-    value: "support@exonpay.com",
-    icon: <Mail size={28} className="text-purple-600" />,
-    bgColor: "bg-purple-50",
-    action: "Send Email",
-    link: "mailto:support@exonpay.com"
-  }
-];
+const getContactMethods = () => {
+  const supportLinks = DEFAULT_DASHBOARD_SETTINGS?.supportLinks || [];
+  const telegram = supportLinks.find((l) => l.label?.toLowerCase() === "telegram");
+  const whatsapp = supportLinks.find((l) => l.label?.toLowerCase() === "whatsapp");
+  const email = supportLinks.find((l) => l.label?.toLowerCase() === "email");
+
+  // Fallback values (in case defaults change)
+  const telegramLink = telegram || { title: "Telegram", value: "@icash_support", href: "https://t.me/icash_support" };
+  const whatsappLink = whatsapp || { title: "WhatsApp", value: "+880 1711-000000", href: "https://wa.me/8801711000000" };
+  const emailLink = email || { title: "Email", value: "support@icash.one", href: "mailto:support@icash.one" };
+
+  return [
+    {
+      id: 1,
+      title: "WhatsApp Support",
+      desc: "Fastest way to get help with your exchange.",
+      value: whatsappLink.value,
+      icon: <MessageCircle size={28} className="text-green-600" />,
+      bgColor: "bg-green-50",
+      action: "Chat Now",
+      link: whatsappLink.href,
+    },
+    {
+      id: 2,
+      title: "Telegram Support",
+      desc: "Join our official channel for updates.",
+      value: telegramLink.value,
+      icon: <Send size={28} className="text-blue-500" />,
+      bgColor: "bg-blue-50",
+      action: "Join Channel",
+      link: telegramLink.href,
+    },
+    {
+      id: 3,
+      title: "Official Email",
+      desc: "Business inquiries and partnership requests.",
+      value: emailLink.value,
+      icon: <Mail size={28} className="text-purple-600" />,
+      bgColor: "bg-purple-50",
+      action: "Send Email",
+      link: emailLink.href,
+    },
+  ];
+};
 
 const ContactInfo = () => {
+  const contactMethods = getContactMethods();
   return (
     <section className="py-12 mx-4">
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
@@ -108,7 +122,9 @@ const ContactInfo = () => {
         <div className="h-px w-full md:w-px md:h-12 bg-gray-100"></div>
         <div className="flex items-center gap-4">
            <Phone size={20} className="text-blue-600" />
-           <span className="font-bold text-gray-800">{"09612-000000"}</span>
+          <span className="font-bold text-gray-800">
+            {contactMethods?.find((m) => m.title.toLowerCase().includes("whatsapp"))?.value || "WhatsApp Support"}
+          </span>
         </div>
       </motion.div>
     </section>

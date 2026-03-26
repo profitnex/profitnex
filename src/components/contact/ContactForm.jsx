@@ -10,9 +10,15 @@ import {
   Info,
   CheckCircle2
 } from "lucide-react";
+import { DEFAULT_DASHBOARD_SETTINGS } from "@/lib/exchangeDefaults";
 
 const ContactForm = () => {
   const [isSubmitted, setIsSubmitted] = useState(false);
+
+  const supportLinks = DEFAULT_DASHBOARD_SETTINGS?.supportLinks || [];
+  const telegram = supportLinks.find((l) => l.label?.toLowerCase() === "telegram");
+  const whatsapp = supportLinks.find((l) => l.label?.toLowerCase() === "whatsapp");
+  const email = supportLinks.find((l) => l.label?.toLowerCase() === "email");
 
   const handleSubmit = (e) => {
     e.preventDefault();
@@ -103,7 +109,34 @@ const ContactForm = () => {
                     <CheckCircle2 size={40} className="text-white" />
                   </div>
                   <h3 className="text-2xl font-bold text-blue-900 mb-2">{"Message Sent!"}</h3>
-                  <p className="text-blue-700/60 font-medium">{"Thank you for reaching out. Our team will contact you very soon."}</p>
+                  <p className="text-blue-700/60 font-medium">
+                    {"Thank you for reaching out. Our team will reply within 15 minutes (usually faster)."}
+                  </p>
+
+                  <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:justify-center">
+                    <a
+                      href={telegram?.href || "https://t.me/icash_support"}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center justify-center gap-2 rounded-full bg-white px-5 py-2.5 text-sm font-bold text-blue-700 border border-blue-100 hover:bg-blue-50"
+                    >
+                      <Send size={16} /> Telegram
+                    </a>
+                    <a
+                      href={whatsapp?.href || "https://wa.me/8801711000000"}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center justify-center gap-2 rounded-full bg-white px-5 py-2.5 text-sm font-bold text-green-700 border border-green-100 hover:bg-green-50"
+                    >
+                      <span className="text-base font-extrabold">+</span> WhatsApp
+                    </a>
+                    <a
+                      href={email?.href || "mailto:support@icash.one"}
+                      className="inline-flex items-center justify-center gap-2 rounded-full bg-white px-5 py-2.5 text-sm font-bold text-purple-700 border border-purple-100 hover:bg-purple-50"
+                    >
+                      <Mail size={16} /> Email
+                    </a>
+                  </div>
                   <button 
                     onClick={() => setIsSubmitted(false)}
                     className="mt-8 text-sm font-black text-blue-600 uppercase tracking-widest hover:underline"

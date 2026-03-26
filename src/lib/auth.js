@@ -11,6 +11,8 @@ async function hydrateTokenUser(db, token, user) {
     ? { _id: user.id }
     : token?.id
       ? { _id: token.id }
+      : token?.sub
+        ? { _id: token.sub }
       : token?.email
         ? { email: token.email }
         : null;
@@ -61,6 +63,7 @@ export const authOptions = {
       async authorize(credentials) {
         const email = credentials?.email?.toLowerCase().trim();
         const password = credentials?.password;
+        const remember = Boolean(credentials?.remember);
 
         if (!email || !password) {
           return null;
@@ -86,6 +89,7 @@ export const authOptions = {
           image: user.image || null,
           role: user.role || "user",
           publicUserId,
+          remember,
         };
       },
     }),
@@ -110,6 +114,7 @@ export const authOptions = {
         token.id = user.id;
         token.role = user.role || "user";
         token.publicUserId = user.publicUserId || token.publicUserId;
+        token.remember = Boolean(user.remember);
       }
 
       const db = await getDb();

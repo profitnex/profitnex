@@ -12,11 +12,16 @@ export async function POST(request) {
     const name = body?.name?.trim();
     const email = body?.email?.toLowerCase().trim();
     const password = body?.password;
+    const termsAccepted = Boolean(body?.termsAccepted);
     const requestedRole = body?.role;
     const setupKey = body?.setupKey || request.headers.get("x-admin-setup-key");
 
     const canSetRole =
       Boolean(process.env.ADMIN_SETUP_KEY) && setupKey === process.env.ADMIN_SETUP_KEY;
+
+    if (!termsAccepted) {
+      return NextResponse.json({ error: "You must accept the Terms of Service and Privacy Policy." }, { status: 400 });
+    }
 
     if (!email || !password) {
       return NextResponse.json({ error: "Email and password are required." }, { status: 400 });

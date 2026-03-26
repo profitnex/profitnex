@@ -7,6 +7,7 @@ import Link from "next/link";
 const ForgotPasswordForm = () => {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [message, setMessage] = useState("");
+  const [resetUrl, setResetUrl] = useState("");
 
   const handleSubmit = async (event) => {
     event.preventDefault();
@@ -31,11 +32,15 @@ const ForgotPasswordForm = () => {
       if (!response.ok) {
         const data = await response.json().catch(() => ({}));
         setMessage(data?.error || "Unable to send reset link. Try again.");
+        setResetUrl("");
       } else {
-        setMessage("If the email exists, a reset link has been sent.");
+        const data = await response.json().catch(() => ({}));
+        setResetUrl(data?.resetUrl || "");
+        setMessage(data?.resetUrl ? "Reset link is ready. Open it to change your password." : "If the email exists, a reset link has been sent.");
       }
     } catch (error) {
       setMessage("Something went wrong. Please try again.");
+      setResetUrl("");
     } finally {
       setIsSubmitting(false);
     }
@@ -74,6 +79,15 @@ const ForgotPasswordForm = () => {
             <div className="rounded-2xl bg-blue-50 text-blue-700 text-sm font-semibold px-4 py-3">
               {message}
             </div>
+          ) : null}
+
+          {resetUrl ? (
+            <a
+              href={resetUrl}
+              className="block text-center rounded-2xl bg-blue-600 hover:bg-blue-700 text-white py-4 text-sm font-bold transition-all shadow-xl shadow-blue-100"
+            >
+              Open Reset Password Page
+            </a>
           ) : null}
 
           <button

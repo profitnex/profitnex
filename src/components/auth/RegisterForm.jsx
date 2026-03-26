@@ -8,19 +8,17 @@ import {
   Eye, 
   EyeOff, 
   ArrowRight, 
-  Chrome, 
   ShieldCheck 
 } from "lucide-react";
 import Link from "next/link";
 import { signIn } from "next-auth/react";
-import { useRouter } from "next/navigation";
 import Swal from "sweetalert2";
 
 const RegisterForm = () => {
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const router = useRouter();
+  const [termsAccepted, setTermsAccepted] = useState(false);
 
   const handleSubmit = async (event) => {
     event.preventDefault();
@@ -34,17 +32,29 @@ const RegisterForm = () => {
       return;
     }
 
+    if (!termsAccepted) {
+      await Swal.fire({
+        title: "Terms required",
+        text: "Please accept the Terms of Service and Privacy Policy to continue.",
+        icon: "warning",
+        confirmButtonText: "Ok",
+      });
+      return;
+    }
+
     setIsSubmitting(true);
     const response = await fetch("/api/auth/register", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ name, email, password }),
+      body: JSON.stringify({ name, email, password, termsAccepted }),
     });
 
     if (response.ok) {
-      const result = await signIn("credentials", { email, password, redirect: false });
+      const result = await signIn("credentials", { email, password, remember: true, redirect: false });
       if (result?.ok) {
-        router.push("/dashboard?welcome=1");
+        // Wait a moment for next-auth cookie to be written before navigation.
+        await new Promise((r) => setTimeout(r, 300));
+        window.location.href = "/dashboard?welcome=1";
       } else if (result?.error) {
         await Swal.fire({
           title: "Login failed",
@@ -166,7 +176,13 @@ const RegisterForm = () => {
 
           {/* Terms and Conditions */}
           <div className="flex items-start gap-3 px-1">
-            <input type="checkbox" id="terms" className="mt-1 w-4 h-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500" />
+            <input
+              type="checkbox"
+              id="terms"
+              checked={termsAccepted}
+              onChange={(e) => setTermsAccepted(e.target.checked)}
+              className="mt-1 w-4 h-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500"
+            />
             <label htmlFor="terms" className="text-xs font-medium text-gray-500 cursor-pointer leading-relaxed">
               {"I agree to the "}
               <Link href="/terms" className="text-blue-600 font-bold hover:underline">{"Terms of Service"}</Link>
