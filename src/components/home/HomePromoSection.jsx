@@ -1,18 +1,17 @@
-﻿"use client";
+"use client";
 
-export default function HomePromoSection({ content }) {
+export default function HomePromoSection() {
   return (
     <section className="bg-white py-16 lg:py-20">
       <div className="mx-auto max-w-full px-4 sm:px-6 lg:px-8">
-        <div className="grid gap-8 overflow-hidden rounded-[2.2rem] border border-slate-200 bg-white p-6 shadow-[0_24px_80px_rgba(15,23,42,0.06)] premium-card lg:grid-cols-[1.08fr_0.92fr] lg:p-8">
-          <div className="flex flex-col justify-center">
-            <p className="text-xs font-bold uppercase tracking-[0.22em] text-slate-500">Featured Update</p>
-            <h2 className="mt-4 font-antique text-4xl text-slate-900 md:text-5xl">{content?.promoTitle}</h2>
-            <p className="mt-5 max-w-2xl text-base leading-8 text-slate-600">{content?.promoDescription}</p>
-          </div>
-          <div className="min-h-[260px] overflow-hidden rounded-[1.7rem] border border-slate-200 bg-white">
+        <div className="w-full overflow-hidden rounded-[2rem] border border-slate-200 bg-white shadow-[0_20px_60px_rgba(15,23,42,0.08)]">
+          <div className="bg-white p-2">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={content?.promoImage || "/icash-one-logo.svg"} alt={content?.promoTitle || "Homepage promo"} className="h-full w-full object-cover" />
+            <img
+              src="/partnership-web.png"
+              alt="Profitnex and iCash promotional banner"
+              className="aspect-[4/1] w-full rounded-[1.4rem] object-cover object-center"
+            />
           </div>
         </div>
       </div>

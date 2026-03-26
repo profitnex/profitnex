@@ -106,7 +106,7 @@ export default function UserDashboard() {
                 <p className="text-xs uppercase tracking-[0.22em] text-slate-400">{hero.sponsorTitle}</p>
                 <div className="mt-2 flex items-center gap-3">
                   <div className="rounded-xl border border-slate-200 bg-white px-3 py-3 shadow-sm sm:px-4">
-                    <Image src="/icash-one-logo.svg" alt="iCash.one" width={170} height={42} className="h-9 w-auto sm:h-10" priority />
+                    <Image src="/icash.one.png" alt="iCash.one" width={170} height={42} className="h-9 w-auto sm:h-10" priority />
                   </div>
                 </div>
               </div>

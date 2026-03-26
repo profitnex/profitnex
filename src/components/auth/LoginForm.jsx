@@ -3,9 +3,18 @@ import { useState } from "react";
 import { motion } from "framer-motion";
 import { Mail, Lock, Eye, EyeOff, ArrowRight, ShieldCheck, Chrome } from "lucide-react";
 import Link from "next/link";
-import { signIn } from "next-auth/react";
+import { getSession, signIn } from "next-auth/react";
 import { useSearchParams } from "next/navigation";
 import Swal from "sweetalert2";
+
+function getRoleDestination(role, fallbackFrom) {
+  if (fallbackFrom) return fallbackFrom;
+
+  const normalizedRole = String(role || "user").toLowerCase();
+  if (normalizedRole === "admin") return "/admin";
+  if (normalizedRole === "manager") return "/manager";
+  return "/dashboard?welcome=1";
+}
 
 const LoginForm = () => {
   const [showPassword, setShowPassword] = useState(false);
@@ -71,10 +80,10 @@ const LoginForm = () => {
       });
 
       if (result?.ok) {
-        // Wait a moment for the next-auth cookie to be written, then do a full navigation.
-        // This prevents auth middleware from briefly seeing no token.
-        const destination = from || "/dashboard?welcome=1";
+        // Wait a moment for the next-auth cookie to be written, then navigate by role.
         await new Promise((r) => setTimeout(r, 300));
+        const session = await getSession();
+        const destination = getRoleDestination(session?.user?.role, from);
         window.location.href = destination;
       } else if (result?.error) {
         await Swal.fire({

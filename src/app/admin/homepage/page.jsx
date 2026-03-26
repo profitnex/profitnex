@@ -38,6 +38,10 @@ function createProcessStep() {
   return "";
 }
 
+function createLivePost() {
+  return "";
+}
+
 function createPayoutMethod() {
   return {
     id: `method-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
@@ -91,13 +95,23 @@ function createGatewayItem() {
 }
 
 function makeForm(payload = {}) {
+  const livePosts = clone(
+    payload.content?.livePosts?.length ? payload.content.livePosts : payload.content?.tickerText ? [payload.content.tickerText] : [],
+    []
+  );
+
   return {
     welcomePrefix: payload.content?.welcomePrefix || "",
     verifiedMessage: payload.content?.verifiedMessage || "",
     sponsorTitle: payload.content?.sponsorTitle || "",
+    tickerText: payload.content?.tickerText || "",
+    livePosts,
     sponsorDescription: payload.content?.sponsorDescription || "",
     introTitle: payload.content?.introTitle || "",
     introDescription: payload.content?.introDescription || "",
+    promoTitle: payload.content?.promoTitle || "",
+    promoImage: payload.content?.promoImage || "",
+    calculatorTitle: payload.content?.calculatorTitle || "",
     bettingDepositRate: String(payload.exchangeRules?.betting?.depositRate ?? 1),
     bettingDepositFee: String(payload.exchangeRules?.betting?.depositFee ?? 2.5),
     bettingWithdrawRate: String(payload.exchangeRules?.betting?.withdrawRate ?? 1),
@@ -233,9 +247,14 @@ export default function AdminHomepagePage() {
         welcomePrefix: form.welcomePrefix,
         verifiedMessage: form.verifiedMessage,
         sponsorTitle: form.sponsorTitle,
+        tickerText: (form.livePosts || []).filter(Boolean).join(" | "),
+        livePosts: (form.livePosts || []).map((item) => String(item || "").trim()).filter(Boolean),
         sponsorDescription: form.sponsorDescription,
         introTitle: form.introTitle,
         introDescription: form.introDescription,
+        promoTitle: form.promoTitle,
+        promoImage: form.promoImage,
+        calculatorTitle: form.calculatorTitle,
       },
       exchangeRules: {
         betting: {
@@ -320,21 +339,66 @@ export default function AdminHomepagePage() {
           <>
             <div className="grid grid-cols-1 gap-6 xl:grid-cols-[1.1fr_0.9fr]">
               <div className="rounded-3xl bg-white p-6 shadow-sm premium-card space-y-4">
-                <SectionTitle title="Hero And Homepage Content" description="Dashboard header, homepage ticker, and homepage promo section are controlled here." />
+                <SectionTitle title="Hero And Homepage Content" description="Dashboard header, live post ticker, and homepage promo section are controlled here." />
                 {[
                   ["welcomePrefix", "Welcome Prefix"],
                   ["verifiedMessage", "Verified Message"],
                   ["sponsorTitle", "Sponsor Title"],
                   ["introTitle", "Intro Title"],
-                  ["tickerText", "Running Headline"],
                   ["promoTitle", "Promo Title"],
                   ["promoImage", "Promo Image URL"],
+                  ["calculatorTitle", "Calculator Title"],
                 ].map(([key, label]) => (
                   <div key={key}>
                     <label className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-400">{label}</label>
                     <input value={form[key]} onChange={(event) => updateField(key, event.target.value)} className="mt-2 w-full rounded-2xl border border-slate-200 px-4 py-3 text-sm" />
                   </div>
                 ))}
+                <div className="space-y-3">
+                  <div className="flex items-center justify-between gap-3">
+                    <label className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-400">Live Posts</label>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setDraftForm((current) => ({
+                          ...(current || form || {}),
+                          livePosts: [...(current?.livePosts || form?.livePosts || []), createLivePost()],
+                        }))
+                      }
+                      className="inline-flex items-center gap-2 rounded-full border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-700"
+                    >
+                      <Plus size={14} /> Add News
+                    </button>
+                  </div>
+                  {(form.livePosts || []).length ? (
+                    (form.livePosts || []).map((item, index) => (
+                      <div key={`${index}-${item}`} className="flex items-start gap-3 rounded-2xl border border-slate-200 p-4">
+                        <span className="mt-3 text-sm font-bold text-slate-400">{index + 1}</span>
+                        <textarea
+                          value={item || ""}
+                          onChange={(event) => {
+                            const nextPosts = [...(form.livePosts || [])];
+                            nextPosts[index] = event.target.value;
+                            updateField("livePosts", nextPosts);
+                          }}
+                          className="min-h-24 flex-1 rounded-2xl border border-slate-200 px-4 py-3 text-sm"
+                          placeholder="Write one live post"
+                        />
+                        <button
+                          type="button"
+                          onClick={() => updateField("livePosts", (form.livePosts || []).filter((_, itemIndex) => itemIndex !== index))}
+                          className="inline-flex items-center gap-1 rounded-full border border-rose-200 bg-rose-50 px-3 py-1.5 text-xs font-semibold text-rose-600"
+                        >
+                          <Trash2 size={13} /> Remove
+                        </button>
+                      </div>
+                    ))
+                  ) : (
+                    <div className="rounded-2xl border border-dashed border-slate-300 px-4 py-5 text-sm text-slate-500">
+                      No live post yet. Click `Add News` to create one.
+                    </div>
+                  )}
+                </div>
                 <div>
                   <label className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-400">Sponsor Description</label>
                   <textarea value={form.sponsorDescription} onChange={(event) => updateField("sponsorDescription", event.target.value)} className="mt-2 min-h-28 w-full rounded-2xl border border-slate-200 px-4 py-3 text-sm" />

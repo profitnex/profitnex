@@ -12,11 +12,18 @@ export const DEFAULT_DASHBOARD_SETTINGS = {
     welcomePrefix: "Welcome Dear",
     verifiedMessage: "We are Bangladesh's only i.cash.one verified partner.",
     sponsorTitle: "Sponsored by",
+    tickerText: "Fast reserve updates, live rates, trusted local payout, and verified support from one smart exchange panel.",
+    livePosts: [
+      "Fast reserve updates, live rates, trusted local payout, and verified support from one smart exchange panel.",
+    ],
     sponsorDescription:
       "Profitnix is a platform in Bangladesh. We are Bangladesh's only i.cash.one verified partner, and every deposit with us gets a 2.5% bonus with fast reserve release and trusted local payout support.",
     introTitle: "Profitnix is a platform in Bangladesh",
     introDescription:
       "Daily transactions, reserve, live rate, bonus, and support are managed from one verified exchange panel.",
+    promoTitle: "Verified exchange support for fast-moving payouts",
+    promoImage: "/icash-one-logo.svg",
+    calculatorTitle: "Exchange Calculator",
   },
   exchangeRules: {
     betting: {
@@ -343,9 +350,9 @@ export const DEFAULT_DASHBOARD_SETTINGS = {
     "Wait for manual approval.",
   ],
   supportLinks: [
-    { label: "Telegram", value: "@icash_support", href: "https://t.me/icash_support" },
+    { label: "Telegram", value: "@profitnix", href: "https://t.me/profitnix" },
     { label: "WhatsApp", value: "+880 1711-000000", href: "https://wa.me/8801711000000" },
-    { label: "Email", value: "support@icash.one", href: "mailto:support@icash.one" },
+    { label: "Email", value: "support@profitnix.com", href: "mailto:support@profitnix.com" },
   ],
 };
 

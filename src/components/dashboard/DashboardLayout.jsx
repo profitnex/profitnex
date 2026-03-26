@@ -5,6 +5,7 @@ import { ArrowDownCircle, ArrowRightLeft, ArrowUpCircle, Bell, LogOut, Menu, Shi
 import { signOut } from "next-auth/react";
 import { useState } from "react";
 import Sparkline from "@/components/dashboard/Sparkline";
+import Image from "next/image";
 
 export default function DashboardLayout({
   role = "user",
@@ -45,7 +46,18 @@ export default function DashboardLayout({
       <div className="border-b border-slate-200/80 px-6 py-6">
         <div className="flex items-center justify-between gap-3">
           <div>
-            <p className="text-2xl font-black tracking-tight text-slate-950">icash.one</p>
+       <div className="flex items-center h-18">
+  <Link href="/" className="flex items-center">
+    <Image
+      src="/profitnix3.png"
+      alt="Profitnix"
+      width={180}
+      height={60}
+      className="h-auto  w-auto object-contain"
+      priority
+    />
+  </Link>
+</div>
             <p className="mt-1 text-[10px] font-semibold uppercase tracking-[0.24em] text-blue-700">Control Panel</p>
           </div>
           {mobile ? (

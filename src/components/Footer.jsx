@@ -50,19 +50,18 @@ export default function Footer() {
               <BadgeCheck size={15} />
               Verified Exchange Platform
             </div>
-            <div className="flex-shrink-0 flex items-center">
-            <Link href="/" className=" items-center gap-3">
-              <Image
-                src="/profitnix3.png"
-                alt="Profitnix"
-                width={140}
-                height={140}
-                className="h-full w-full rounded-2xl object-cover"
-                priority
-              />
-          
-            </Link>
-          </div>
+           <div className="flex items-center h-18">
+  <Link href="/" className="flex items-center">
+    <Image
+      src="/profitnix3.png"
+      alt="Profitnix"
+      width={180}
+      height={60}
+      className="h-auto  w-auto object-contain"
+      priority
+    />
+  </Link>
+</div>
             <p className="mt-4 max-w-md text-sm leading-7 text-slate-600">
               Profitnix delivers secure exchange handling, local payout support, and guided compliance for customers who need fast and reliable transaction service.
             </p>

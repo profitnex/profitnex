@@ -45,6 +45,7 @@ export async function GET() {
 
   return NextResponse.json({
     content: settings.content,
+    exchangeRules: settings.exchangeRules,
     payoutMethods: settings.payoutMethods,
     exchangeCategories: settings.exchangeCategories,
     reserveBoard,

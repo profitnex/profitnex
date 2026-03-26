@@ -17,9 +17,9 @@ const getContactMethods = () => {
   const email = supportLinks.find((l) => l.label?.toLowerCase() === "email");
 
   // Fallback values (in case defaults change)
-  const telegramLink = telegram || { title: "Telegram", value: "@icash_support", href: "https://t.me/icash_support" };
+  const telegramLink = telegram || { title: "Telegram", value: "@profitnix", href: "https://t.me/profitnix" };
   const whatsappLink = whatsapp || { title: "WhatsApp", value: "+880 1711-000000", href: "https://wa.me/8801711000000" };
-  const emailLink = email || { title: "Email", value: "support@icash.one", href: "mailto:support@icash.one" };
+  const emailLink = email || { title: "Email", value: "support@profitnix.com", href: "mailto:support@profitnix.com" };
 
   return [
     {

@@ -30,8 +30,8 @@ export default function HomeContent() {
 
   return (
     <main>
-      <HomeTicker text={data.content?.tickerText} />
-      <Hero />
+      <HomeTicker posts={data.content?.livePosts} text={data.content?.tickerText} />
+      <Hero homeData={data} />
       <HomePromoSection content={data.content} />
       
      <HomeAcceptedSection payoutMethods={data.payoutMethods} exchangeCategories={data.exchangeCategories} />

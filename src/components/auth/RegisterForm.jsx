@@ -11,8 +11,15 @@ import {
   ShieldCheck 
 } from "lucide-react";
 import Link from "next/link";
-import { signIn } from "next-auth/react";
+import { getSession, signIn } from "next-auth/react";
 import Swal from "sweetalert2";
+
+function getRoleDestination(role) {
+  const normalizedRole = String(role || "user").toLowerCase();
+  if (normalizedRole === "admin") return "/admin";
+  if (normalizedRole === "manager") return "/manager";
+  return "/dashboard?welcome=1";
+}
 
 const RegisterForm = () => {
   const [showPassword, setShowPassword] = useState(false);
@@ -54,7 +61,8 @@ const RegisterForm = () => {
       if (result?.ok) {
         // Wait a moment for next-auth cookie to be written before navigation.
         await new Promise((r) => setTimeout(r, 300));
-        window.location.href = "/dashboard?welcome=1";
+        const session = await getSession();
+        window.location.href = getRoleDestination(session?.user?.role);
       } else if (result?.error) {
         await Swal.fire({
           title: "Login failed",
